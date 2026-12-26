@@ -1,9 +1,11 @@
 /* Drž tempo – service worker: po první návštěvě funguje appka offline. */
-const CACHE = "drz-tempo-v10";
+const CACHE = "drz-tempo-v11";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./fonts/mona-sans-latin.woff2",
+  "./fonts/mona-sans-latin-ext.woff2",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-192.png",
@@ -29,7 +31,7 @@ self.addEventListener("fetch", e => {
     caches.match(e.request, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;
       return fetch(e.request).then(res => {
-        // ukládáme i opaque odpovědi (Google Fonts), ať jde písmo offline
+        // co není v ASSETS, uložíme při prvním stažení
         if (res.ok || res.type === "opaque") {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));

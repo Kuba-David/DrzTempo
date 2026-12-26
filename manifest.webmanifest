@@ -1,14 +1,14 @@
 {
   "name": "Drž tempo",
   "short_name": "Tempo",
-  "description": "Kalendář docházky do gymu. Žádný výkon, žádný gains — jediná otázka: dokopal ses tam?",
+  "description": "Kalendář docházky do gymu: razítka, tempo, plán cviků a deník.",
   "lang": "cs",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1B1220",
-  "theme_color": "#1B1220",
+  "background_color": "#1E1026",
+  "theme_color": "#1E1026",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

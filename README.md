@@ -11,13 +11,13 @@ Když ano, orazítkuješ si den v kalendáři a držíš tempo.
 
 - 📅 **Kalendář docházky** — kliknutím orazítkuješ den, kdy ses ukázal. Tréninkové dny jsou zvýrazněné, návštěva mimo plán se počítá jako bonus (+).
 - ⚙️ **Nastavitelné tréninkové dny** — v nastavení (kolečko vpravo nahoře) si vybereš, které dny v týdnu cvičíš — klidně dva, klidně pět. Kalendář, streak i plány se přizpůsobí. Výchozí: Út · Čt · Ne. **Změna platí od dneška** — appka si pamatuje historii rozvrhu a minulost hodnotí podle rozvrhu platného v daný den, takže změna dnů nikdy nerozbije nastřádaný streak.
-- 🔥 **Tempo (streak)** — počítá tréninky v řadě podle plánovaných dnů a povzbuzuje hláškami.
-- 🎟️ **Propustky (streak freeze)** — za každých 10 tréninků získáš propustku (max 3, zlaté lístky vedle nastavení). Když vynecháš tréninkový den, propustka se po návratu k tréninku uplatní automaticky a tempo se nezlomí; krytý den má v kalendáři čárkovaný rámeček s lístkem. Když je výpadek delší, než na kolik propustky stačí, streak poctivě spadne — ale propustky zůstanou na příště. Dodatečné razítko na krytý den propustku vrátí.
+- 🔥 **Tempo (streak)** — počítá tréninky v řadě podle plánovaných dnů.
+- 🎟️ **Propustky (streak freeze)** — za každých 10 tréninků získáš propustku (max 3, lístky vedle nastavení). Když vynecháš tréninkový den, propustka se po návratu k tréninku uplatní automaticky a tempo se nezlomí; krytý den má v kalendáři čárkovaný rámeček s lístkem. Když je výpadek delší, než na kolik propustky stačí, streak poctivě spadne — ale propustky zůstanou na příště. Dodatečné razítko na krytý den propustku vrátí.
 - 📝 **Choreografie pro každý den zvlášť** — každý tréninkový den má vlastní plán (Den A, Den B, …). Cviky přepíšeš, přeskládáš, doplníš — a když chceš všude stejný plán, jedním tlačítkem ho zkopíruješ do všech dnů. Plán vypnutého dne se neztrácí; po opětovném zapnutí dne se vrátí.
 - 📋 **Hotové plány** — v režimu úprav si jedním ťuknutím nahraješ šablonu do všech tréninkových dnů: „Cesta k 10 shybům“ (síla / objem / technika), „Full body 3 dny“ (12týdenní program) nebo původní okruh.
 - 🔎 **Našeptávač cviků** — při psaní názvu cviku se přímo ve stránce otevře nabídka ~40 nejběžnějších cviků (dřepy, mrtvé tahy, přítahy, tlaky, core…), hledá i bez diakritiky; vybraný cvik rovnou předvyplní série × opakování a poznámku k technice.
 - 📓 **Deník poznámek** — ke každému dni si uložíš postřeh z tréninku (váhy, pocity, co šlo a co ne). Poznámku otevřeš dlouhým podržením dne v kalendáři (na počítači i pravým tlačítkem), tlačítkem „+ Dnešek“ v sekci Deník, nebo ťuknutím na starší záznam v Deníku — všechny poznámky jsou tam chronologicky pod sebou, žádné listování kalendářem. Dny s poznámkou mají v kalendáři tečku.
-- 🎨 **5 barevných témat** — Parket (tmavé), Sál (světlé), Vínová, Antracit a Námořní; při prvním spuštění se appka řídí nastavením systému.
+- 🎨 **5 barevných témat** — Parket (lilková × pistáciová), Sál (světlé, písková × kobaltová), Vínová (× mátová), Antracit (× korálová) a Námořní (× oranžová). Akcent leží vždy naproti hlavní barvě na barevném kruhu. Při prvním spuštění se appka řídí nastavením systému.
 - 💾 **Záloha a obnova** — data žijí jen v prohlížeči (localStorage), jedním klikem je vyexportuješ do JSON souboru a kdykoli zase nahraješ (třeba na novém telefonu).
 - 📴 **Funguje offline** — po první návštěvě se appka uloží do cache (service worker) a jede i bez internetu.
 - 📱 **Dá se nainstalovat** — na telefonu přes „Přidat na plochu“ se chová jako nativní appka.
@@ -47,3 +47,4 @@ Proto se hodí občas kliknout na **„zálohovat data“** dole na stránce —
 | `manifest.webmanifest` | manifest pro instalaci na plochu |
 | `sw.js` | service worker pro offline režim |
 | `icons/` | ikony appky |
+| `fonts/` | písmo Mona Sans (licence SIL OFL) |
