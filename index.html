@@ -171,8 +171,7 @@
   .move .name{font-size:18px;font-weight:650;line-height:1.3;}
   .move .rep{font-size:17px;font-weight:650;color:var(--accent);white-space:nowrap;}
   .move .hint{grid-column:2 / -1;font-size:16px;color:var(--muted);margin-top:4px;}
-  .foot{margin:4px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:16px;color:var(--muted);}
-  .foot b{color:var(--text);font-weight:650;}
+  .move:last-child{padding-bottom:0;}
 
   .sub-input{margin:10px 0 12px;}
   .edit-move{background:var(--panel-2);border-radius:22px;padding:12px;margin-bottom:10px;}
@@ -761,8 +760,6 @@
           mv.hint?h("div",{class:"hint",text:mv.hint}):null
         ));
       });
-      p.appendChild(h("p",{class:"foot"}, h("b",{text:"První 3 týdny drž nízko. "}),
-        "Půjde ti to líp, než čekáš — to je ta tanečnická výbava. Přidávej až od 4. týdne, ať šlachy stíhají svaly."));
       return;
     }
     p.appendChild(h("input",{class:"field sub-input",value:cur.sub,placeholder:"Např. ~25 min · 2–3 kola",oninput:e=>{cur.sub=e.target.value;savePlans();}}));
