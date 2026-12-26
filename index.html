@@ -152,12 +152,22 @@
   .field::placeholder{color:var(--muted);opacity:1;}
 
   /* ===== choreografie ===== */
-  .plan{background:var(--panel);border-radius:28px;padding:20px 18px;margin-top:32px;}
+  .plan{scroll-margin-top:calc(12px + env(safe-area-inset-top));background:var(--panel);border-radius:28px;padding:20px 18px;margin-top:32px;}
   .plan + .plan{margin-top:12px;}
-  .plan-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
-  .plan-head > div{min-width:0;}
-  .plan h2{font-weight:750;font-size:clamp(20px, 6.2vw, 24px);line-height:1.2;margin:0;}
+  .plan-head{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .plan h2{flex:1;min-width:0;font-weight:750;font-size:clamp(20px, 6.2vw, 24px);line-height:1.2;margin:0;}
   .sub{color:var(--muted);font-size:16px;margin:4px 0 0;}
+  /* rozbalovací hlavička: ::after roztáhne klikací plochu přes celou kartu, ostatní tlačítka leží nad ní */
+  .disc{display:block;width:100%;padding:0;background:none;border:none;text-align:left;font-stretch:inherit;letter-spacing:inherit;}
+  .disc::after{content:"";position:absolute;inset:-20px -18px;border-radius:28px;}
+  .plan.open .disc::after{bottom:-10px;}
+  .disc:focus-visible{outline:none;}
+  .disc:focus-visible::after{outline:3px solid var(--accent);outline-offset:-3px;}
+  .disc .sub{display:block;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.4;}
+  .plan-head .btn{position:relative;z-index:1;padding:0 16px;}
+  .chev{width:28px;height:28px;flex:none;color:var(--muted);transition:transform .2s;}
+  .chev svg{display:block;width:100%;height:100%;}
+  .plan.open .chev{transform:rotate(180deg);}
   .plan-tabs{display:flex;gap:4px;margin:18px 0 8px;padding:4px;background:var(--bg);border-radius:22px;overflow-x:auto;scrollbar-width:none;}
   .plan-tabs::-webkit-scrollbar{display:none;}
   .ptab{flex:1 0 72px;min-height:56px;border:none;background:transparent;color:var(--muted);border-radius:18px;padding:6px 4px;font-size:17px;font-weight:650;line-height:1.2;}
@@ -167,11 +177,11 @@
 
   .move{display:grid;grid-template-columns:26px 1fr auto;column-gap:8px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);}
   .plan-tabs + .move,.plan-head + .move{border-top:none;}
+  .plan-head + .move{margin-top:8px;}
   .move .idx{font-size:17px;color:var(--muted);}
   .move .name{font-size:18px;font-weight:650;line-height:1.3;}
   .move .rep{font-size:17px;font-weight:650;color:var(--accent);white-space:nowrap;}
   .move .hint{grid-column:2 / -1;font-size:16px;color:var(--muted);margin-top:4px;}
-  .move:last-child{padding-bottom:0;}
 
   .sub-input{margin:10px 0 12px;}
   .edit-move{background:var(--panel-2);border-radius:22px;padding:12px;margin-bottom:10px;}
@@ -196,6 +206,7 @@
   .jrow{display:block;width:100%;text-align:left;background:transparent;border:none;border-top:1px solid var(--line);padding:16px 0;}
   .plan-head + .jrow{margin-top:18px;}
   .jrow:last-child{padding-bottom:0;}
+  .jempty{color:var(--muted);margin:14px 0 0;}
   .jd{font-size:16px;font-weight:650;display:flex;align-items:center;gap:8px;}
   .jd .att{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;}
   .jt{font-size:16px;color:var(--muted);margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
@@ -235,7 +246,7 @@
   .pass-icon svg{transform:rotate(-8deg);}
   .pass-text{color:var(--muted);font-size:17px;margin:10px 0 22px;}
 
-  @media (prefers-reduced-motion: reduce){ .day.pop,.sheet-card{animation:none;} .day,body{transition:none;} }
+  @media (prefers-reduced-motion: reduce){ .day.pop,.sheet-card{animation:none;} .day,.chev,body{transition:none;} }
 </style>
 </head>
 <body>
@@ -733,15 +744,36 @@
   $("passModal").addEventListener("click",e=>{ if(e.target===$("passModal")){ $("passModal").hidden=true; flushPassEvents(); } });
   $("passes").addEventListener("click",()=>{ passEvents.push({type:"info"}); flushPassEvents(); });
 
+  /* ===== rozbalovací karty ===== */
+  /* po každém spuštění jsou sbalené, stav se schválně neukládá */
+  const JOURNAL_LAST=3;
+  let planOpen=false, journalOpen=false, journalAll=false;
+  function cardHead(card,open,title,sub,action,onToggle){
+    card.classList.toggle("open",open);
+    const chev=h("span",{class:"chev","aria-hidden":"true"});
+    chev.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>';
+    return h("div",{class:"plan-head"},
+      h("h2",{}, h("button",{class:"disc",type:"button","aria-expanded":open?"true":"false",onClick:()=>{
+        onToggle(); card.querySelector(".disc").focus({preventScroll:true}); }},
+        title, h("span",{class:"sub",text:sub}))),
+      action, chev);
+  }
+
   /* ===== plan ===== */
   function renderPlan(){
     const p=$("plan"); p.innerHTML="";
     const cur=byDay[days[planIx]];
     const todayIx=planIxFor(startOfToday());
-    p.appendChild(h("div",{class:"plan-head"},
-      h("div",{}, h("h2",{text:todayIx===planIx?"Dnešní choreografie":"Choreografie"}), editing?null:h("p",{class:"sub",text:cur.sub})),
-      h("button",{class:"btn"+(editing?" primary":""),text:editing?"Hotovo":"Upravit",onClick:()=>{editing=!editing;renderPlan();}})
-    ));
+    const title=todayIx===planIx?"Dnešní choreografie":"Choreografie";
+    /* při úpravách je v hlavičce místo šipky „Hotovo“, ať se rozepsaný plán omylem nesbalí */
+    if(editing){
+      p.classList.add("open");
+      p.appendChild(h("div",{class:"plan-head"}, h("h2",{text:title}),
+        h("button",{class:"btn primary",text:"Hotovo",onClick:()=>{ editing=false; renderPlan(); }})));
+    }else{
+      p.appendChild(cardHead(p,planOpen,title,cur.sub,null,()=>{ planOpen=!planOpen; renderPlan(); }));
+      if(!planOpen) return;
+    }
     if(days.length>1){
       const tabs=h("div",{class:"plan-tabs",role:"tablist","aria-label":"Tréninkové dny"});
       days.forEach((d,i)=>{
@@ -760,6 +792,7 @@
           mv.hint?h("div",{class:"hint",text:mv.hint}):null
         ));
       });
+      p.appendChild(h("button",{class:"btn wide",text:"Upravit",onClick:()=>{ editing=true; renderPlan(); p.scrollIntoView({block:"start"}); }}));
       return;
     }
     p.appendChild(h("input",{class:"field sub-input",value:cur.sub,placeholder:"Např. ~25 min · 2–3 kola",oninput:e=>{cur.sub=e.target.value;savePlans();}}));
@@ -828,17 +861,21 @@
   function renderJournal(){
     const j=$("journal"); j.innerHTML="";
     const keys=Object.keys(notes).sort().reverse();
-    j.appendChild(h("div",{class:"plan-head"},
-      h("div",{}, h("h2",{text:"Deník"}),
-        h("p",{class:"sub",text:keys.length?`${keys.length} ${pluralN(keys.length,"poznámka","poznámky","poznámek")}`:"Postřehy z tréninků — váhy, pocity, pokroky. Otevřeš i podržením dne v kalendáři."})),
-      h("button",{class:"btn",text:"+ Dnešek",onClick:()=>openNote(keyOf(new Date()))})
-    ));
-    keys.forEach(k=>{
+    j.appendChild(cardHead(j,journalOpen,"Deník",
+      keys.length?`${keys.length} ${pluralN(keys.length,"poznámka","poznámky","poznámek")}`:"zatím prázdný",
+      h("button",{class:"btn",text:"+ Dnešek",onClick:()=>openNote(keyOf(new Date()))}),
+      ()=>{ journalOpen=!journalOpen; journalAll=false; renderJournal(); }));
+    if(!journalOpen) return;
+    if(!keys.length) j.appendChild(h("p",{class:"jempty",text:"Postřehy z tréninků: váhy, pocity, pokroky. Poznámku otevřeš i podržením dne v kalendáři."}));
+    (journalAll?keys:keys.slice(0,JOURNAL_LAST)).forEach(k=>{
       j.appendChild(h("button",{class:"jrow",onClick:()=>openNote(k)},
         h("div",{class:"jd"}, attended.has(k)?h("span",{class:"att","aria-label":"orazítkováno"}):null, noteDateLbl(k)),
         h("div",{class:"jt",text:notes[k]})
       ));
     });
+    if(keys.length>JOURNAL_LAST) j.appendChild(h("button",{class:"btn wide",
+      text:journalAll?`Jen poslední ${JOURNAL_LAST}`:`Všechny poznámky (${keys.length})`,
+      onClick:()=>{ journalAll=!journalAll; renderJournal(); if(!journalAll) j.scrollIntoView({block:"nearest"}); }}));
   }
 
   let noteKey=null;
