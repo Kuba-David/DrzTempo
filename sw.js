@@ -1,5 +1,5 @@
 /* Drž tempo – service worker: po první návštěvě funguje appka offline. */
-const CACHE = "drz-tempo-v14";
+const CACHE = "drz-tempo-v15";
 const ASSETS = [
   "./",
   "./index.html",
