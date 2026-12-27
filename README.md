@@ -9,7 +9,7 @@ Když ano, orazítkuješ si den v kalendáři a držíš tempo.
 
 ## Co umí
 
-- 📅 **Kalendář docházky** — kliknutím orazítkuješ den, kdy ses ukázal. Tréninkové dny jsou zvýrazněné, návštěva mimo plán se počítá jako bonus (+).
+- 📅 **Kalendář docházky** — kliknutím orazítkuješ den, kdy ses ukázal. Tréninkové dny jsou zvýrazněné, návštěva mimo plán se počítá jako bonus (+). Mezi měsíci přejdeš šipkami nebo tahem prstu do strany.
 - ⚙️ **Nastavitelné tréninkové dny** — v nastavení (kolečko vpravo nahoře) si vybereš, které dny v týdnu cvičíš — klidně dva, klidně pět. Kalendář, streak i plány se přizpůsobí. Výchozí: Út · Čt · Ne. **Změna platí od dneška** — appka si pamatuje historii rozvrhu a minulost hodnotí podle rozvrhu platného v daný den, takže změna dnů nikdy nerozbije nastřádaný streak.
 - 🔥 **Tempo (streak)** — počítá tréninky v řadě podle plánovaných dnů.
 - 🎟️ **Propustky (streak freeze)** — za každých 10 tréninků získáš propustku (max 3, lístky vedle nastavení). Když vynecháš tréninkový den, propustka se po návratu k tréninku uplatní automaticky a tempo se nezlomí; krytý den má v kalendáři čárkovaný rámeček s lístkem. Když je výpadek delší, než na kolik propustky stačí, streak poctivě spadne — ale propustky zůstanou na příště. Dodatečné razítko na krytý den propustku vrátí.

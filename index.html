@@ -70,7 +70,7 @@
   html,body{margin:0;padding:0;}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   body{
-    background:var(--bg); color:var(--text);
+    background:var(--bg); color:var(--text); overflow-x:hidden; overflow-x:clip;
     font-family:"Mona Sans", system-ui, sans-serif; font-size:16px; line-height:1.45;
     min-height:100dvh; -webkit-font-smoothing:antialiased;
     padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
@@ -124,7 +124,9 @@
   .dow span{text-align:center;font-size:14px;color:var(--muted);}
   .dow span.beat{color:var(--primary);font-weight:700;}
 
-  .day{position:relative;aspect-ratio:1/1;min-width:0;padding:0;border-radius:50%;border:none;background:transparent;font-size:18px;font-weight:500;display:grid;place-items:center;transition:transform .12s,background .15s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;}
+  .day{position:relative;aspect-ratio:1/1;min-width:0;padding:0;border-radius:50%;border:none;background:transparent;font-size:18px;font-weight:500;display:grid;place-items:center;transition:transform .12s,background .15s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  /* svislý posun stránky nechat prohlížeči, vodorovný tah je přechod mezi měsíci */
+  .cal,.day{touch-action:pan-y;}
   .day .n{position:relative;z-index:2;}
   .day .nd{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--primary);z-index:3;}
   .day.pad{visibility:hidden;pointer-events:none;}
@@ -328,7 +330,7 @@
       <div class="stat"><div class="v" id="total">0</div><p class="u" id="totalU">návštěv celkem</p></div>
     </section>
 
-    <section class="cal" aria-label="Kalendář docházky">
+    <section class="cal" id="cal" aria-label="Kalendář docházky">
       <div class="cal-head">
         <div class="month" id="monthLbl">—<small id="monthCount"></small></div>
         <div class="nav">
@@ -860,13 +862,14 @@
       /* klik = razítko; dlouhé podržení (nebo pravé tlačítko) = poznámka ke dni.
          Modal se otevírá až po puštění prstu — kdyby se objevil už během držení,
          Android na prvku pod prstem spustí výběr textu. */
-      let lpTimer=null, lpFired=false, ptrType="mouse";
+      let lpTimer=null, lpFired=false, ptrType="mouse", x0=0, y0=0;
       const lpCancel=()=>{ if(lpTimer){ clearTimeout(lpTimer); lpTimer=null; } };
-      btn.addEventListener("pointerdown",e=>{ ptrType=e.pointerType||"mouse"; lpFired=false; lpCancel();
-        lpTimer=setTimeout(()=>{ lpFired=true; haptic(); },500); });
-      btn.addEventListener("pointerup",()=>{ lpCancel(); if(lpFired) openNote(k); });
+      btn.addEventListener("pointerdown",e=>{ ptrType=e.pointerType||"mouse"; lpFired=lpHeld=false; x0=e.clientX; y0=e.clientY; lpCancel();
+        lpTimer=setTimeout(()=>{ lpFired=lpHeld=true; haptic(); },500); });
+      btn.addEventListener("pointermove",e=>{ if(Math.hypot(e.clientX-x0,e.clientY-y0)>10) lpCancel(); }); /* tah není podržení */
+      btn.addEventListener("pointerup",()=>{ lpCancel(); lpHeld=false; if(lpFired) openNote(k); });
       btn.addEventListener("pointerleave",lpCancel);
-      btn.addEventListener("pointercancel",()=>{ lpCancel(); lpFired=false; });
+      btn.addEventListener("pointercancel",()=>{ lpCancel(); lpFired=lpHeld=false; });
       btn.addEventListener("contextmenu",ev=>{ ev.preventDefault();
         if(ptrType==="mouse"&&!lpFired){ lpCancel(); lpFired=true; openNote(k); } });
       btn.addEventListener("click",()=>{
@@ -887,6 +890,35 @@
     renderPasses(); renderBackup();
     setTimeout(flushPassEvents,400);
   }
+
+  /* ===== přechod mezi měsíci: šipky i vodorovný tah prstem ===== */
+  let lpHeld=false; /* prst drží den kvůli poznámce, tah se ignoruje */
+  const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function moveGrid(x,animate){ const g=$("grid"); g.style.transition=animate&&!calm()?"transform .18s ease-out, opacity .18s":"none";
+    g.style.transform=x?`translateX(${x}px)`:""; g.style.opacity=x?String(Math.max(.25,1-Math.abs(x)/260)):""; }
+  function changeMonth(dir){
+    view.setMonth(view.getMonth()+dir); renderCal();
+    if(calm()){ moveGrid(0); return; }
+    moveGrid(dir*90); void $("grid").offsetWidth; moveGrid(0,true); /* nový měsíc přijede ze strany, kam se listuje */
+  }
+  (function(){
+    const cal=$("cal"); let id=null, sx=0, sy=0, t0=0, swiping=false, muteClick=0;
+    const end=()=>{ id=null; swiping=false; };
+    cal.addEventListener("pointerdown",e=>{ if(!e.target.closest(".day")) lpHeld=false; if(e.pointerType==="mouse") return;
+      if(!e.isPrimary){ if(swiping) moveGrid(0,true); end(); return; }
+      id=e.pointerId; sx=e.clientX; sy=e.clientY; t0=e.timeStamp; swiping=false; });
+    cal.addEventListener("pointermove",e=>{ if(e.pointerId!==id||lpHeld) return;
+      const dx=e.clientX-sx, dy=e.clientY-sy;
+      if(!swiping){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.3) return; swiping=true; }
+      moveGrid(dx*.6); });
+    cal.addEventListener("pointerup",e=>{ if(e.pointerId!==id) return;
+      const dx=e.clientX-sx, quick=Math.abs(dx)/Math.max(1,e.timeStamp-t0)>.4, was=swiping; end();
+      if(!was) return;
+      muteClick=e.timeStamp+300; /* tah začatý na dni nesmí dát razítko */
+      if(Math.abs(dx)>70||(quick&&Math.abs(dx)>28)) changeMonth(dx<0?1:-1); else moveGrid(0,true); });
+    cal.addEventListener("pointercancel",e=>{ if(e.pointerId!==id) return; if(swiping) moveGrid(0,true); end(); });
+    cal.addEventListener("click",e=>{ if(e.timeStamp<muteClick){ e.stopPropagation(); e.preventDefault(); } },true);
+  })();
 
   /* ===== propustky ===== */
   const TICKET='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg>';
@@ -1178,8 +1210,8 @@
   $("noteModal").addEventListener("click",e=>{ if(e.target===$("noteModal")&&backdropDown){ backdropDown=false; closeNote(); } });
 
   /* ===== controls ===== */
-  $("prev").addEventListener("click",()=>{view.setMonth(view.getMonth()-1);renderCal();});
-  $("next").addEventListener("click",()=>{view.setMonth(view.getMonth()+1);renderCal();});
+  $("prev").addEventListener("click",()=>changeMonth(-1));
+  $("next").addEventListener("click",()=>changeMonth(1));
   $("jump").addEventListener("click",()=>{view=new Date();view.setDate(1);renderCal();});
   function resetStamps(){ if(confirm("Vymazat všechna razítka? Přijdeš i o propustky. Cviky, poznámky, měření a pauzy zůstanou. Tohle se nedá vrátit.")){ attended=new Set(); passes.used=[]; saveAtt(); reconcilePasses(); renderCal(); renderJournal(); closePop(); } }
 
@@ -1237,7 +1269,14 @@
 
   /* offline: service worker funguje jen přes http(s), při otevření souboru z disku se přeskočí */
   if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
-    window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+    /* nová verze: hledá se při spuštění i při návratu z pozadí a po stažení se stránka sama načte,
+       ale nikdy uprostřed psaní nebo s otevřeným oknem */
+    const sw=navigator.serviceWorker, hadOld=!!sw.controller; let fresh=false, reg=null;
+    const busy=()=>editing||goalEdit||!!document.querySelector(".modal:not([hidden]),.sheet:not([hidden]),input:focus,textarea:focus");
+    const refresh=()=>{ if(fresh&&!busy()){ fresh=false; location.reload(); } };
+    sw.addEventListener("controllerchange",()=>{ if(hadOld){ fresh=true; refresh(); } });
+    document.addEventListener("visibilitychange",()=>{ refresh(); if(!document.hidden&&reg) reg.update().catch(()=>{}); });
+    window.addEventListener("load",()=>{ sw.register("sw.js",{updateViaCache:"none"}).then(r=>{ reg=r; }).catch(()=>{}); });
   }
 })();
 </script>
