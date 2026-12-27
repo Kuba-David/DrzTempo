@@ -126,6 +126,7 @@
 
   .day{position:relative;aspect-ratio:1/1;min-width:0;padding:0;border-radius:50%;border:none;background:transparent;font-size:18px;font-weight:500;display:grid;place-items:center;transition:transform .12s,background .15s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   /* svislý posun stránky nechat prohlížeči, vodorovný tah je přechod mezi měsíci */
+  .cal{scroll-margin-top:calc(16px + env(safe-area-inset-top));}
   .cal,.day{touch-action:pan-y;}
   .day .n{position:relative;z-index:2;}
   .day .nd{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--primary);z-index:3;}
@@ -172,8 +173,12 @@
   .field::placeholder{color:var(--muted);opacity:1;}
 
   /* ===== choreografie ===== */
-  .plan{scroll-margin-top:calc(12px + env(safe-area-inset-top));background:var(--panel);border-radius:28px;padding:20px 18px;margin-top:32px;}
-  .plan + .plan{margin-top:12px;}
+  .plan{scroll-margin-top:calc(12px + env(safe-area-inset-top));background:var(--panel);border-radius:28px;padding:20px 18px;transition:transform .15s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  .plan input,.plan textarea,.plan select{user-select:text;-webkit-user-select:text;}
+  .plan.held{transform:scale(.97);}
+  .plan[hidden]{display:none;}
+  .widgets{display:flex;flex-direction:column;gap:12px;margin-top:32px;}
+  .widgets > .plan{flex:none;}
   .plan-head{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;}
   .plan h2{flex:1;min-width:0;text-wrap:pretty;overflow-wrap:anywhere;font-weight:750;font-size:clamp(20px, 6.2vw, 24px);line-height:1.2;margin:0;}
   .sub{color:var(--muted);font-size:16px;margin:4px 0 0;}
@@ -238,7 +243,31 @@
   .bak[hidden]{display:none;}
   .bak p{margin:0;color:var(--muted);} .bak b{color:var(--text);font-weight:650;}
   .bak-act{display:flex;gap:4px;margin-top:12px;}
-  .bak:not([hidden]) + .plan{margin-top:12px;}
+  .bak:not([hidden]) + .widgets{margin-top:12px;}
+
+  /* ===== widgety: týden, milník, rok ===== */
+  .num{font-size:24px;font-weight:800;font-stretch:115%;letter-spacing:-.02em;white-space:nowrap;}
+  .segs{display:flex;gap:5px;margin-top:16px;}
+  .segs i{flex:1;height:14px;border-radius:7px;background:var(--panel-2);} .segs i.on{background:var(--primary);}
+  .wtext{color:var(--muted);margin:14px 0 0;} .wtext b{color:var(--text);font-weight:650;}
+  .mrow{margin-top:16px;}
+  .mrow div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;}
+  .mrow b{font-size:17px;font-weight:650;} .mrow span{color:var(--muted);text-align:right;}
+  .bar{height:14px;border-radius:7px;background:var(--panel-2);overflow:hidden;margin-top:8px;} .bar i{display:block;height:100%;min-width:14px;border-radius:7px;background:var(--primary);}
+  .yhead{display:flex;align-items:center;justify-content:space-between;margin-top:14px;}
+  .yhead .mini{background:var(--panel-2);}
+  .ygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;margin:12px -4px 0;}
+  .ym{min-width:0;background:none;border:none;border-radius:14px;padding:8px 4px;text-align:left;}
+  .ym:active{background:var(--panel-2);}
+  .ym div{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px;} .ym div b{color:var(--text);font-weight:700;}
+  .ym svg{display:block;width:100%;height:auto;} .ym circle{fill:var(--panel-2);} .ym circle.on{fill:var(--primary);}
+
+  .menu-list{display:grid;gap:8px;margin-top:16px;}
+  .menu-list .btn:disabled{opacity:.4;cursor:default;}
+  .toast{position:fixed;z-index:55;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:448px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--text);color:var(--bg);border-radius:28px;padding:8px 8px 8px 20px;box-shadow:0 12px 32px rgba(0,0,0,.35);animation:rise .22s ease-out;}
+  .toast[hidden]{display:none;}
+  .toast .btn{background:var(--bg);color:var(--text);padding:0 16px;}
 
   /* ===== cíl ===== */
   .grow{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;}
@@ -281,6 +310,14 @@
   .dchip.sel{background:var(--primary);color:var(--on-primary);font-weight:750;}
   .day-note{font-size:15px;color:var(--muted);margin:12px 0 20px;}
 
+  .w-list{margin-bottom:10px;}
+  .w-item{display:flex;align-items:center;gap:6px;min-height:56px;border-top:1px solid var(--line);} .w-item:first-child{border-top:none;}
+  .w-item > span{flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere;} .w-item.off > span{color:var(--muted);}
+  .w-item .mini{width:44px;height:44px;background:var(--bg);flex:none;}
+  .switch{width:60px;height:48px;padding:0 2px;border:none;background:none;flex:none;margin-left:4px;}
+  .switch i{display:block;width:56px;height:34px;border-radius:17px;background:var(--panel-2);position:relative;transition:background .15s;}
+  .switch i::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:var(--muted);transition:transform .15s;}
+  .switch[aria-checked=true] i{background:var(--primary);} .switch[aria-checked=true] i::after{transform:translateX(22px);background:var(--on-primary);}
   .pause-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
   .pause-row .lbl{margin-top:0;} .pause-row .field{padding:12px 10px;}
   .pause-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:17px;}
@@ -309,7 +346,7 @@
   .pass-icon svg{transform:rotate(-8deg);}
   .pass-text{color:var(--muted);font-size:17px;margin:10px 0 22px;}
 
-  @media (prefers-reduced-motion: reduce){ .day.pop,.sheet-card{animation:none;} .day,.chev,body{transition:none;} }
+  @media (prefers-reduced-motion: reduce){ .day.pop,.sheet-card,.toast{animation:none;} .day,.chev,.plan,body{transition:none;} }
 </style>
 </head>
 <body>
@@ -352,11 +389,15 @@
 
     <section class="bak" id="backupNote" aria-label="Připomenutí zálohy" hidden></section>
 
-    <section class="plan" id="plan"></section>
-
+    <div class="widgets" id="widgets">
+    <section class="plan" id="week" aria-label="Tento týden"></section>
+    <section class="plan" id="plan" aria-label="Choreografie"></section>
     <section class="plan" id="goal" aria-label="Cíl"></section>
 
     <section class="plan" id="journal" aria-label="Deník poznámek"></section>
+    <section class="plan" id="year" aria-label="Celý rok"></section>
+    <section class="plan" id="mile" aria-label="Další milník"></section>
+    </div>
 
     <div class="tools">
       <button class="btn" id="exportBtn">Zálohovat data</button>
@@ -379,6 +420,20 @@
       <button class="btn primary wide" id="passOk">Jedem dál</button>
     </div>
   </div>
+
+  <div class="modal" id="wMenu" hidden role="dialog" aria-modal="true" aria-labelledby="wMenuTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="wMenuTitle">—</div>
+      <div class="menu-list">
+        <button class="btn wide" id="wHide">Skrýt widget</button>
+        <button class="btn wide" id="wUp">Posunout nahoru</button>
+        <button class="btn wide" id="wDown">Posunout dolů</button>
+        <button class="btn wide quiet" id="wCancel">Zrušit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button class="btn" id="toastBtn">Vrátit zpět</button></div>
 
   <div class="modal" id="goalModal" hidden role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
     <div class="modal-card">
@@ -418,7 +473,7 @@
     get(k){ try{ return localStorage.getItem(k); }catch(e){ return (k in mem)?mem[k]:null; } },
     set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } }
   };
-  const K_ATT="tempo:attended:v1", K_MOVES="tempo:moves:v1", K_SUB="tempo:sub:v1", K_THEME="tempo:theme:v1", K_PLANS="tempo:plans:v2", K_SCHED="tempo:sched:v1", K_BYDAY="tempo:plansByDay:v3", K_SCHED_H="tempo:schedHist:v1", K_NOTES="tempo:notes:v1", K_PASS="tempo:passes:v1", K_PAUSE="tempo:pauses:v1", K_GOAL="tempo:goal:v1", K_BACKUP="tempo:lastBackup:v1";
+  const K_ATT="tempo:attended:v1", K_MOVES="tempo:moves:v1", K_SUB="tempo:sub:v1", K_THEME="tempo:theme:v1", K_PLANS="tempo:plans:v2", K_SCHED="tempo:sched:v1", K_BYDAY="tempo:plansByDay:v3", K_SCHED_H="tempo:schedHist:v1", K_NOTES="tempo:notes:v1", K_PASS="tempo:passes:v1", K_PAUSE="tempo:pauses:v1", K_GOAL="tempo:goal:v1", K_BACKUP="tempo:lastBackup:v1", K_WIDGETS="tempo:widgets:v1";
 
   /* barvy jsou jen v CSS ([data-theme="id-dark|light"]). Uložená volba je "id:režim", režim auto = podle telefonu. */
   const THEMES=[ {id:"borovice",name:"Borovice"}, {id:"kobalt",name:"Kobalt"}, {id:"svestka",name:"Švestka"}, {id:"grafit",name:"Grafit"} ];
@@ -575,6 +630,15 @@
   /* pauses = [{from,to}] včetně krajních dnů; goal.log = {den: maximum v kuse}; lastBackup/snooze = "YYYY-MM-DD" */
   const GOAL_DEFAULT={title:"Cesta k 10 shybům",target:10,log:{}};
   const BACKUP_DAYS=30, SNOOZE_DAYS=7, RETEST_DAYS=14;
+  /* karty pod kalendářem; pořadí v poli = pořadí na stránce. Nový widget se starším uživatelům
+     přidá na konec podle svého výchozího on. */
+  const WIDGETS=[ {id:"week",name:"Tento týden",on:true}, {id:"plan",name:"Choreografie",on:true}, {id:"goal",name:"Cíl",on:true},
+    {id:"journal",name:"Deník",on:true}, {id:"year",name:"Celý rok",on:false}, {id:"mile",name:"Další milník",on:false} ];
+  const normWidgets=a=>{ const out=[];
+    (Array.isArray(a)?a:[]).forEach(w=>{ if(w&&WIDGETS.some(x=>x.id===w.id)&&!out.some(x=>x.id===w.id)) out.push({id:w.id,on:w.on!==false}); });
+    WIDGETS.forEach(x=>{ if(!out.some(w=>w.id===x.id)) out.push({id:x.id,on:x.on}); });
+    return out; };
+  let widgets=normWidgets(null);
   let pauses=[], goal={...GOAL_DEFAULT,log:{}}, backup={last:null,snooze:null};
   let view=new Date(); view.setDate(1);
 
@@ -630,6 +694,7 @@
     try{ const a=store.get(K_ATT); if(a) attended=new Set(JSON.parse(a)); }catch(e){}
     try{ const n=store.get(K_NOTES); if(n){ const o=JSON.parse(n); if(o&&typeof o==="object"&&!Array.isArray(o)){ notes={}; for(const k in o){ if(typeof o[k]==="string"&&o[k]) notes[k]=o[k]; } } } }catch(e){}
     try{ pauses=normPauses(JSON.parse(store.get(K_PAUSE)||"[]")); }catch(e){}
+    try{ widgets=normWidgets(JSON.parse(store.get(K_WIDGETS)||"null")); }catch(e){}
     try{ goal=normGoal(JSON.parse(store.get(K_GOAL)||"null")); }catch(e){}
     try{ const b=JSON.parse(store.get(K_BACKUP)||"null"); if(b) backup={last:isKey(b.last)?b.last:null,snooze:isKey(b.snooze)?b.snooze:null}; }catch(e){}
     /* propustky (při první migraci se přiznají zpětně za dosavadní tréninky) */
@@ -695,6 +760,7 @@
   const saveSched=()=>store.set(K_SCHED_H, JSON.stringify(schedHist));
   const savePlans=()=>store.set(K_BYDAY, JSON.stringify(byDay));
   const savePauses=()=>store.set(K_PAUSE, JSON.stringify(pauses));
+  const saveWidgets=()=>store.set(K_WIDGETS, JSON.stringify(widgets));
   const saveGoal=()=>store.set(K_GOAL, JSON.stringify(goal));
   const saveBackup=()=>store.set(K_BACKUP, JSON.stringify(backup));
   function upgradePlans(){ const before=JSON.stringify(byDay); for(const k in byDay) byDay[k]=upgradePlan(byDay[k]); if(JSON.stringify(byDay)!==before) savePlans(); }
@@ -746,7 +812,7 @@
   }
   if(sysLight&&sysLight.addEventListener) sysLight.addEventListener("change",()=>{ if(theme.endsWith(":auto")) applyTheme(theme); });
   function renderThemeOpts(){
-    const pop=$("sheetCard"); pop.innerHTML="";
+    const pop=$("sheetCard"), top=pop.scrollTop, focusId=pop.contains(document.activeElement)&&document.activeElement.id; pop.innerHTML="";
     pop.appendChild(h("h2",{text:"Barevné téma"}));
     const row=h("div",{class:"theme-row"});
     const [curId,curMode]=theme.split(":");
@@ -757,6 +823,7 @@
     MODES.forEach(m=>modes.appendChild(h("button",{class:"dchip"+(m.id===curMode?" sel":""),"aria-pressed":m.id===curMode?"true":"false",text:m.name,
       onClick:()=>applyTheme(curId+":"+m.id)})));
     pop.appendChild(modes);
+    renderWidgetList(pop);
     pop.appendChild(h("h2",{text:"Tréninkové dny"}));
     const chips=h("div",{class:"day-chips"});
     [1,2,3,4,5,6,0].forEach(d=>{
@@ -773,7 +840,123 @@
     more.addEventListener("toggle",()=>{ if(more.open) more.lastChild.scrollIntoView({block:"nearest"}); });
     pop.appendChild(more);
     pop.appendChild(h("div",{class:"sheet-foot"}, h("button",{class:"btn primary wide",text:"Hotovo",onClick:closePop})));
+    pop.scrollTop=top; if(focusId&&$(focusId)) $(focusId).focus({preventScroll:true}); /* překreslení nesmí odskočit nahoru */
   }
+  /* ===== widgety ===== */
+  const wName=id=>id==="goal"?goal.title:WIDGETS.find(w=>w.id===id).name;
+  function layoutWidgets(){ const box=$("widgets"); widgets.forEach(w=>{ const el=$(w.id); el.hidden=!w.on; box.appendChild(el); }); }
+  function setWidget(id,on){
+    widgets.find(w=>w.id===id).on=on;
+    if(!on){ if(id==="plan"&&editing){ editing=false; renderPlan(); } if(id==="goal"&&goalEdit){ goalEdit=false; renderGoal(); } }
+    saveWidgets(); layoutWidgets(); renderThemeOpts();
+  }
+  /* onlyShown: posun mezi viditelnými kartami (nabídka na ploše), jinak o jedno místo v seznamu */
+  function neighbour(id,dir,onlyShown){ let i=widgets.findIndex(w=>w.id===id)+dir; while(onlyShown&&widgets[i]&&!widgets[i].on) i+=dir; return widgets[i]?i:-1; }
+  function moveWidget(id,dir,onlyShown){
+    const to=neighbour(id,dir,onlyShown); if(to<0) return;
+    const [w]=widgets.splice(widgets.findIndex(x=>x.id===id),1); widgets.splice(to,0,w);
+    saveWidgets(); layoutWidgets(); renderThemeOpts();
+  }
+  function renderWidgetList(pop){
+    pop.appendChild(h("h2",{text:"Widgety"}));
+    const list=h("div",{class:"w-list"});
+    widgets.forEach((w,i)=>{ const n=wName(w.id);
+      list.appendChild(h("div",{class:"w-item"+(w.on?"":" off")}, h("span",{text:n}),
+        h("button",{class:"mini",id:"w-up-"+w.id,text:"↑","aria-label":n+": nahoru",disabled:i===0,onClick:()=>moveWidget(w.id,-1)}),
+        h("button",{class:"mini",id:"w-down-"+w.id,text:"↓","aria-label":n+": dolů",disabled:i===widgets.length-1,onClick:()=>moveWidget(w.id,1)}),
+        h("button",{class:"switch",id:"w-on-"+w.id,role:"switch","aria-checked":w.on?"true":"false","aria-label":n,onClick:()=>setWidget(w.id,!w.on)}, h("i",{}))));
+    });
+    pop.appendChild(list);
+    pop.appendChild(h("p",{class:"day-note",text:"Skrytím se nic nesmaže. Nabídku otevřeš i podržením widgetu na ploše."}));
+  }
+  /* podržení karty → nabídka. Jako u dnů v kalendáři se okno otevírá až po puštění prstu. */
+  let menuId=null, toastTimer=null;
+  function openMenu(id){
+    menuId=id; $("wMenuTitle").textContent=wName(id);
+    $("wUp").disabled=neighbour(id,-1,true)<0; $("wDown").disabled=neighbour(id,1,true)<0;
+    $("wMenu").hidden=false; $("wMenu").dataset.at=performance.now();
+  }
+  const closeMenu=()=>{ $("wMenu").hidden=true; menuId=null; };
+  function hideToast(){ clearTimeout(toastTimer); $("toast").hidden=true; }
+  (function(){
+    const box=$("widgets"), menu=$("wMenu"); let timer=null, held=null, x0=0, y0=0, type="mouse", mute=0;
+    const cardOf=e=>{ const c=e.target.closest(".widgets > .plan"); if(!c||e.target.closest("input,textarea,select")) return null;
+      return (c.id==="plan"&&editing)||(c.id==="goal"&&goalEdit)?null:c; };
+    const cancel=()=>{ clearTimeout(timer); timer=null; if(held){ held.classList.remove("held"); held=null; } };
+    box.addEventListener("pointerdown",e=>{ cancel(); type=e.pointerType||"mouse"; const c=cardOf(e); if(!c||!e.isPrimary||e.button>0) return;
+      x0=e.clientX; y0=e.clientY; timer=setTimeout(()=>{ held=c; c.classList.add("held"); haptic(); },500); });
+    box.addEventListener("pointermove",e=>{ if(Math.hypot(e.clientX-x0,e.clientY-y0)>10) cancel(); });
+    box.addEventListener("pointercancel",cancel);
+    box.addEventListener("pointerleave",cancel);
+    box.addEventListener("pointerup",e=>{ const c=held; cancel(); if(c){ mute=e.timeStamp+400; openMenu(c.id); } });
+    box.addEventListener("contextmenu",e=>{ const c=cardOf(e); if(!c) return; e.preventDefault(); if(type==="mouse"&&!held){ cancel(); openMenu(c.id); } });
+    box.addEventListener("click",e=>{ if(e.timeStamp<mute){ e.stopPropagation(); e.preventDefault(); } },true);
+    /* klik, který dozní po puštění prstu, nesmí nic v nabídce zmáčknout */
+    menu.addEventListener("click",e=>{ if(e.detail&&performance.now()-menu.dataset.at<350){ e.stopPropagation(); e.preventDefault(); } },true);
+    menu.addEventListener("click",e=>{ if(e.target===menu) closeMenu(); });
+    $("wCancel").addEventListener("click",closeMenu);
+    $("wHide").addEventListener("click",()=>{ const id=menuId; closeMenu(); setWidget(id,false);
+      $("toastText").textContent=`${wName(id)}: skryto`; $("toastBtn").onclick=()=>{ hideToast(); setWidget(id,true); };
+      clearTimeout(toastTimer); $("toast").hidden=false; toastTimer=setTimeout(hideToast,7000); });
+    [["wUp",-1],["wDown",1]].forEach(([b,dir])=>$(b).addEventListener("click",()=>{ const id=menuId; closeMenu(); moveWidget(id,dir,true);
+      $(id).scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"}); }));
+  })();
+
+  /* ===== tento týden ===== */
+  const WHEN=["v neděli","v pondělí","v úterý","ve středu","ve čtvrtek","v pátek","v sobotu"];
+  const outOf=n=>([3,4,7].includes(n)?"ze ":"z ")+n;
+  const dayPlanName=d=>{ const s=((byDay[d]||{}).sub||"").split("·")[0].trim(); return /^[^\d~\s]/.test(s)?s:"Den "+LETTERS[days.indexOf(d)]; };
+  /* nejbližší tréninkový den bez pauzy; from=0 dnešek, 1 zítřek */
+  function nextTraining(from){ const t=startOfToday(); for(let i=from;i<400;i++){ const d=addDays(t,i); if(isScheduled(d)&&!pauseOn(keyOf(d))) return {i,d}; } return null; }
+  function renderWeek(){
+    const el=$("week"), t=startOfToday(), mon=addDays(t,-wk(t.getDay())); el.innerHTML="";
+    let done=0, plan=0, paused=false;
+    for(let i=0;i<7;i++){ const d=addDays(mon,i), k=keyOf(d), was=attended.has(k); if(was) done++;
+      if(pauseOn(k)) paused=true; if(isScheduled(d)&&(was||!pauseOn(k))) plan++; }
+    const extra=done-plan, today=attended.has(keyOf(t));
+    el.appendChild(h("div",{class:"plan-head"}, h("h2",{text:"Tento týden"}), h("span",{class:"num",text:plan?`${Math.min(done,plan)} ${outOf(plan)}`:(done?String(done):paused?"pauza":"volno")})));
+    if(plan){ const segs=h("div",{class:"segs","aria-hidden":"true"}); for(let i=0;i<plan;i++) segs.appendChild(h("i",{class:i<done?"on":""})); el.appendChild(segs); }
+    const n=nextTraining(today?1:0);
+    const when=!n?"":n.i===0?"Dnes":n.i===1?"Zítra":n.i<7?"Příště "+WHEN[n.d.getDay()]:"Příště "+dayMonth(keyOf(n.d));
+    el.appendChild(h("p",{class:"wtext"}, (today?"Dnes splněno. ":"")+(plan&&extra>0?`${extra}× navíc. `:""), n?h("b",{text:`${when}: ${dayPlanName(n.d.getDay())}`}):null));
+  }
+
+  /* ===== další milník ===== */
+  const nextMile=n=>[10,25,50].find(m=>m>n)||(Math.floor(n/50)+1)*50;
+  const left=n=>`${n>=2&&n<=4?"zbývají":"zbývá"} ${n}`;
+  function renderMile(){
+    const el=$("mile"), n=attended.size, m=nextMile(n), full=passes.avail>=PASS_MAX, toPass=PASS_EVERY-n%PASS_EVERY; el.innerHTML="";
+    const row=(name,note,part)=>{ const bar=h("i",{}); bar.style.width=Math.round(part*100)+"%";
+      return h("div",{class:"mrow"}, h("div",{}, h("b",{text:name}), h("span",{text:note})), h("div",{class:"bar","aria-hidden":"true"},part>0?bar:null)); };
+    el.appendChild(h("div",{class:"plan-head"}, h("h2",{text:"Další milník"})));
+    el.appendChild(row(`${m} návštěv`,left(m-n),n/m));
+    /* kdy to vyjde, když se nevynechá ani jeden plánovaný den */
+    let d=null; for(let i=0,from=attended.has(keyOf(startOfToday()))?1:0;i<m-n;i++){ d=nextTraining(from); if(!d) break; from=d.i+1; }
+    if(d) el.appendChild(h("p",{class:"wtext",text:`Bez vynechání to vyjde na ${dayMonth(keyOf(d.d))}.`}));
+    el.appendChild(full?row("Propustky","máš plný počet",1):row("Další propustka",left(toPass),(PASS_EVERY-toPass)/PASS_EVERY));
+  }
+
+  /* ===== celý rok ===== */
+  const MON3=["Led","Úno","Bře","Dub","Kvě","Čvn","Čvc","Srp","Zář","Říj","Lis","Pro"];
+  let yearOpen=false, yearShown=null;
+  function renderYear(){
+    const el=$("year"), now=(new Date()).getFullYear(), y=yearShown||now, inYear=k=>k.slice(0,4)===String(y); el.innerHTML="";
+    const n=[...attended].filter(inYear).length, first=Math.min(now,...[...attended].map(k=>+k.slice(0,4)));
+    el.appendChild(cardHead(el,yearOpen,"Celý rok",`${n} ${pluralN(n,"návštěva","návštěvy","návštěv")} v roce ${y}`,null,()=>{ yearOpen=!yearOpen; yearShown=null; renderYear(); }));
+    if(!yearOpen) return;
+    if(first<now){ const go=v=>{ yearShown=v; renderYear(); };
+      el.appendChild(h("div",{class:"yhead"}, h("button",{class:"mini",text:"‹","aria-label":"Předchozí rok",disabled:y<=first,onClick:()=>go(y-1)}), h("span",{class:"num",text:String(y)}),
+        h("button",{class:"mini",text:"›","aria-label":"Další rok",disabled:y>=now,onClick:()=>go(y+1)}))); }
+    const grid=h("div",{class:"ygrid"});
+    for(let m=0;m<12;m++){ const off=wk(new Date(y,m,1).getDay()), dim=new Date(y,m+1,0).getDate(); let c=0, dots="";
+      for(let d=1;d<=dim;d++){ const p=off+d-1, on=attended.has(`${y}-${pad(m+1)}-${pad(d)}`); if(on) c++;
+        dots+=`<circle${on?' class="on"':""} cx="${p%7*14+7}" cy="${Math.floor(p/7)*14+7}" r="${on?6:4}"/>`; }
+      const b=h("button",{class:"ym","aria-label":`${MONTHS[m]} ${y}: ${c} ${pluralN(c,"návštěva","návštěvy","návštěv")}. Ukázat v kalendáři`,onClick:()=>{ view=new Date(y,m,1); renderCal(); $("cal").scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"}); }},
+        h("div",{}, h("span",{text:MON3[m]}), c?h("b",{text:String(c)}):null));
+      b.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 98 84" aria-hidden="true">${dots}</svg>`); grid.appendChild(b); }
+    el.appendChild(grid);
+  }
+
   /* ===== pauza (dovolená, nemoc) ===== */
   const dayMonth=k=>{ const d=dateOf(k); return `${d.getDate()}. ${MONTHS_GEN[d.getMonth()]}${d.getFullYear()!==(new Date()).getFullYear()?" "+d.getFullYear():""}`; };
   const rangeLbl=p=>p.from===p.to?dayMonth(p.from):(p.from.slice(0,7)===p.to.slice(0,7)?`${dateOf(p.from).getDate()}.–${dayMonth(p.to)}`:`${dayMonth(p.from)} – ${dayMonth(p.to)}`);
@@ -828,7 +1011,7 @@
     saveSched(); savePlans(); renderAll();
   }
   function renderEyebrow(){ const p=pauseOn(keyOf(startOfToday())); $("eyebrow").textContent=p?"Pauza do "+dayMonth(p.to):"Madeira · "+days.map(d=>DAY_NAMES[d]).join(" · "); }
-  function renderAll(){ renderEyebrow(); renderDow(); renderCal(); renderPlan(); renderGoal(); renderJournal(); renderThemeOpts(); }
+  function renderAll(){ layoutWidgets(); renderEyebrow(); renderDow(); renderCal(); renderPlan(); renderGoal(); renderJournal(); renderThemeOpts(); }
   function openPop(){ renderThemeOpts(); $("themePop").hidden=false; $("gear").setAttribute("aria-expanded","true"); }
   function closePop(){ pauseMsg=""; pauseDraft=null; $("themePop").hidden=true; $("gear").setAttribute("aria-expanded","false"); }
 
@@ -887,7 +1070,7 @@
       grid.appendChild(btn);
     }
     $("legendPause").hidden=!anyPause;
-    renderPasses(); renderBackup();
+    renderPasses(); renderBackup(); renderWeek(); renderYear(); renderMile();
     setTimeout(flushPassEvents,400);
   }
 
@@ -979,7 +1162,7 @@
     if(editing){
       p.classList.add("open");
       p.appendChild(h("div",{class:"plan-head"}, h("h2",{text:title}),
-        h("button",{class:"btn primary",text:"Hotovo",onClick:()=>{ editing=false; renderPlan(); }})));
+        h("button",{class:"btn primary",text:"Hotovo",onClick:()=>{ editing=false; renderPlan(); renderWeek(); }})));
     }else{
       p.appendChild(cardHead(p,planOpen,title,cur.sub,null,()=>{ planOpen=!planOpen; renderPlan(); }));
       if(!planOpen) return;
@@ -1217,7 +1400,7 @@
 
   /* ===== backup ===== */
   function exportData(){
-    const data={app:"drz-tempo",version:7,exported:new Date().toISOString(),attended:[...attended],schedHist,plans:byDay,notes,passes,pauses,goal,theme};
+    const data={app:"drz-tempo",version:8,exported:new Date().toISOString(),attended:[...attended],schedHist,plans:byDay,notes,passes,pauses,goal,widgets,theme};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
@@ -1243,6 +1426,7 @@
         savePass();
         if(Array.isArray(d.pauses)){ pauses=normPauses(d.pauses); savePauses(); } /* v7 */
         if(d.goal&&typeof d.goal==="object"){ goal=normGoal(d.goal); saveGoal(); } /* v7 */
+        if(Array.isArray(d.widgets)){ widgets=normWidgets(d.widgets); saveWidgets(); } /* v8 */
         const ex=new Date(d.exported); if(d.exported&&!isNaN(ex)&&ex<=new Date()){ backup={last:keyOf(ex),snooze:null}; saveBackup(); }
         if(Array.isArray(d.schedHist)){ const hs=d.schedHist.map(normEntry).filter(Boolean); if(hs.length){ hs.sort((a,b)=>a.from<b.from?-1:1); schedHist=hs; } } /* v4 */
         else if(Array.isArray(d.days)&&d.days.length){ const nd=normDays(d.days); if(nd) schedHist=[{from:"2000-01-01",days:nd}]; } /* v3 */
@@ -1262,7 +1446,12 @@
 
   $("gear").addEventListener("click",()=>{ openPop(); });
   $("themePop").addEventListener("click",e=>{ if(e.target===$("themePop")) closePop(); });
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("noteModal").hidden) closeNote(); else if(!$("goalModal").hidden) closeGoal(); else if(!$("passModal").hidden){ $("passModal").hidden=true; flushPassEvents(); } else closePop(); } });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("wMenu").hidden) closeMenu(); else if(!$("noteModal").hidden) closeNote(); else if(!$("goalModal").hidden) closeGoal(); else if(!$("passModal").hidden){ $("passModal").hidden=true; flushPassEvents(); } else closePop(); } });
+
+  /* appka otevřená přes půlnoc: po návratu srovnat dnešek */
+  let shownDay=keyOf(startOfToday());
+  document.addEventListener("visibilitychange",()=>{ const k=keyOf(startOfToday()); if(document.hidden||k===shownDay||editing||goalEdit) return;
+    shownDay=k; view=new Date(); view.setDate(1); for(let i=0;i<7;i++){ const ix=planIxFor(addDays(startOfToday(),i)); if(ix>-1){ planIx=ix; break; } } renderAll(); });
 
   /* ===== init ===== */
   load(); applyTheme(theme); renderAll();
