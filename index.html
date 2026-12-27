@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs" data-theme="dark">
+<html lang="cs" data-theme="svestka-dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Drž tempo" />
-<meta name="theme-color" content="#1E1026" id="metaTheme" />
+<meta name="theme-color" content="#170E1D" id="metaTheme" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="application-name" content="Drž tempo" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -28,32 +28,42 @@
   }
 
   /* ===== THEMES =====
-     Akcent leží vždy naproti hlavní barvě na barevném kruhu. */
-  :root{color-scheme:dark;} [data-theme="light"]{color-scheme:light;}
-  :root, [data-theme="dark"]{ /* lilková × pistáciová */
-    --bg:#1E1026; --panel:#2C1A37; --panel-2:#3A2547; --line:#4E3560;
-    --text:#F6EFF9; --muted:#BFABCB;
-    --accent:#B8E986; --on-accent:#1A2B08; --danger:#FF9DB0;
+     Čtyři témata, každé tmavé a světlé. --primary: razítka, tlačítka, vybrané položky.
+     --accent: karta s tempem. --pass: propustky (akcent je na světlém pozadí
+     moc bledý na drobné ikony, proto tam mají hlavní barvu). */
+  [data-theme$="-dark"]{color-scheme:dark; --danger:#FF9DB0; --pass:var(--accent);}
+  [data-theme$="-light"]{color-scheme:light; --danger:#B0243C; --pass:var(--primary);}
+  [data-theme="borovice-dark"]{
+    --bg:#0E1814; --panel:#1A2822; --panel-2:#2E4239; --line:#2F4239; --text:#EEF4F0; --muted:#9DB0A6;
+    --primary:#4CC38A; --on-primary:#0E1814; --accent:#FFC12F; --on-accent:#2A1D00;
   }
-  [data-theme="light"]{ /* písková × kobaltová */
-    --bg:#F5EFE3; --panel:#FFFCF6; --panel-2:#EBE2D0; --line:#D8CBB3;
-    --text:#221D14; --muted:#655C4C;
-    --accent:#2F56D9; --on-accent:#FFFFFF; --danger:#B0243C;
+  [data-theme="borovice-light"]{
+    --bg:#EEF4F0; --panel:#FFFFFF; --panel-2:#D5E0D8; --line:#D5DDD7; --text:#12211A; --muted:#55675D;
+    --primary:#14734C; --on-primary:#FFFFFF; --accent:#FFC12F; --on-accent:#2A1D00;
   }
-  [data-theme="wine"]{ /* vínová × mátová */
-    --bg:#2B0D19; --panel:#3D1625; --panel-2:#4E2132; --line:#683146;
-    --text:#FCEEF2; --muted:#D6AAB8;
-    --accent:#6FDDB8; --on-accent:#06291D; --danger:#FF9C9C;
+  [data-theme="kobalt-dark"]{
+    --bg:#0C1122; --panel:#182039; --panel-2:#2C3458; --line:#2E3455; --text:#EEF1FB; --muted:#9FAACB;
+    --primary:#7C99FF; --on-primary:#0C1122; --accent:#FFC12F; --on-accent:#2A1D00;
   }
-  [data-theme="coal"]{ /* antracit do petroleje × korálová */
-    --bg:#151A1B; --panel:#202728; --panel-2:#2C3536; --line:#404C4E;
-    --text:#EEF3F3; --muted:#A3B3B4;
-    --accent:#FF8A75; --on-accent:#380E05; --danger:#F5A3C7;
+  [data-theme="kobalt-light"]{
+    --bg:#EFF2FB; --panel:#FFFFFF; --panel-2:#D5DCEF; --line:#D7DAE8; --text:#111830; --muted:#566083;
+    --primary:#2746D8; --on-primary:#FFFFFF; --accent:#FFC12F; --on-accent:#2A1D00;
   }
-  [data-theme="navy"]{ /* námořní modrá × oranžová */
-    --bg:#0B1730; --panel:#152548; --panel-2:#1F335F; --line:#304A80;
-    --text:#EBF1FD; --muted:#A4B5D9;
-    --accent:#FF9F4A; --on-accent:#381A00; --danger:#FF9DB0;
+  [data-theme="svestka-dark"]{
+    --bg:#170E1D; --panel:#281A31; --panel-2:#433050; --line:#43304E; --text:#F6EFF9; --muted:#B9A6C4;
+    --primary:#D08CF0; --on-primary:#170E1D; --accent:#B9E769; --on-accent:#152700;
+  }
+  [data-theme="svestka-light"]{
+    --bg:#F6F0F9; --panel:#FFFFFF; --panel-2:#E3D6E8; --line:#DFD7E1; --text:#25142E; --muted:#6E5A79;
+    --primary:#7A2E9E; --on-primary:#FFFFFF; --accent:#A6D94A; --on-accent:#152700;
+  }
+  [data-theme="grafit-dark"]{
+    --bg:#111214; --panel:#202226; --panel-2:#383B42; --line:#3A3A41; --text:#F3F4F5; --muted:#A6AAB1;
+    --primary:#F3F4F5; --on-primary:#111214; --accent:#FFC12F; --on-accent:#2A1D00;
+  }
+  [data-theme="grafit-light"]{
+    --bg:#F1F2F3; --panel:#FFFFFF; --panel-2:#DBDCE0; --line:#DBDADC; --text:#16181B; --muted:#5C6168;
+    --primary:#1F2226; --on-primary:#FFFFFF; --accent:#FFC12F; --on-accent:#2A1D00;
   }
 
   *{box-sizing:border-box;}
@@ -68,9 +78,13 @@
   }
   button,input,textarea,select{font:inherit;color:inherit;}
   button{cursor:pointer;-webkit-tap-highlight-color:transparent;}
-  :focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+  :focus-visible{outline:3px solid var(--primary);outline-offset:3px;}
   .wrap{max-width:480px;margin:0 auto;}
   h1,h2,.month,.modal-title,.stat .v{font-stretch:115%;letter-spacing:-.02em;text-wrap:balance;}
+
+  /* iPhone kreslí v appce z plochy hodiny a baterii vždy bíle (black-translucent), na světlém pozadí
+     by zmizely. Proužek má výšku výřezu, takže jinde je nulový. */
+  [data-theme$="-light"] body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--primary);z-index:45;}
 
   /* ===== hlavička ===== */
   header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
@@ -80,7 +94,7 @@
   .gear{width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;background:transparent;border:none;color:var(--muted);}
   .gear svg,.passes svg{display:block;}
   .gear:active{background:var(--panel-2);}
-  .passes{display:flex;align-items:center;gap:3px;height:48px;background:none;border:none;padding:0 4px;color:var(--accent);border-radius:14px;}
+  .passes{display:flex;align-items:center;gap:3px;height:48px;background:none;border:none;padding:0 4px;color:var(--pass);border-radius:14px;}
   .passes[hidden]{display:none;}
   .passes svg{transform:rotate(-8deg);}
 
@@ -108,20 +122,20 @@
   .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
   .dow{margin-bottom:6px;}
   .dow span{text-align:center;font-size:14px;color:var(--muted);}
-  .dow span.beat{color:var(--accent);font-weight:700;}
+  .dow span.beat{color:var(--primary);font-weight:700;}
 
   .day{position:relative;aspect-ratio:1/1;min-width:0;padding:0;border-radius:50%;border:none;background:transparent;font-size:18px;font-weight:500;display:grid;place-items:center;transition:transform .12s,background .15s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;}
   .day .n{position:relative;z-index:2;}
-  .day .nd{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--accent);z-index:3;}
+  .day .nd{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--primary);z-index:3;}
   .day.pad{visibility:hidden;pointer-events:none;}
   .day.sched{background:var(--panel-2);}
   .day.out{color:var(--muted);}
   .day.out.sched{background:color-mix(in srgb, var(--panel-2) 55%, var(--bg));}
-  .day.done{background:var(--accent);color:var(--on-accent);font-weight:750;}
-  .day.done .nd{background:var(--on-accent);}
+  .day.done{background:var(--primary);color:var(--on-primary);font-weight:750;}
+  .day.done .nd{background:var(--on-primary);}
   .day.done.bonus::after{content:"+";position:absolute;top:7%;right:13%;font-size:13px;line-height:1;font-weight:800;z-index:3;}
   .day.paused{background:repeating-linear-gradient(135deg, var(--panel-2) 0 4px, transparent 4px 8px);color:var(--muted);}
-  .day.frozen{border:2px dashed var(--accent);color:var(--accent);}
+  .day.frozen{border:2px dashed var(--pass);color:var(--pass);}
   .day.frozen .n{transform:translateY(-3px);}
   .day.frozen .tk{position:absolute;bottom:5%;left:50%;transform:translateX(-50%) rotate(-8deg);z-index:3;line-height:0;}
   .day.frozen .nd{bottom:auto;top:10%;}
@@ -138,21 +152,21 @@
   .legend span{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);}
   .dot{width:16px;height:16px;border-radius:50%;flex:none;}
   .dot.d1{background:var(--panel-2);}
-  .dot.d2{background:var(--accent);}
+  .dot.d2{background:var(--primary);}
   .dot.d3{box-shadow:inset 0 0 0 2.5px var(--text);}
-  .dot.d4{border:2px dashed var(--accent);}
+  .dot.d4{border:2px dashed var(--pass);}
   .dot.d5{background:repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 4px);}
   .legend span[hidden]{display:none;}
 
   /* ===== tlačítka a pole ===== */
   .btn{min-height:48px;border:none;border-radius:24px;padding:0 20px;font-weight:650;background:var(--panel-2);color:var(--text);flex:none;}
-  .btn.primary{background:var(--accent);color:var(--on-accent);}
+  .btn.primary{background:var(--primary);color:var(--on-primary);}
   .btn.danger{background:transparent;color:var(--danger);}
   .btn.wide{width:100%;}
   .btn:active{opacity:.8;}
   /* 16px minimum — menší písmo ve formulářovém poli spouští na iOS auto-zoom při fokusu */
   .field{background:var(--bg);border:2px solid transparent;color:var(--text);border-radius:16px;padding:12px;font-size:16px;min-height:52px;width:100%;}
-  .field:focus{outline:none;border-color:var(--accent);}
+  .field:focus{outline:none;border-color:var(--primary);}
   .field::placeholder{color:var(--muted);opacity:1;}
 
   /* ===== choreografie ===== */
@@ -166,7 +180,7 @@
   .disc::after{content:"";position:absolute;inset:-20px -18px;border-radius:28px;}
   .plan.open .disc::after{bottom:-10px;}
   .disc:focus-visible{outline:none;}
-  .disc:focus-visible::after{outline:3px solid var(--accent);outline-offset:-3px;}
+  .disc:focus-visible::after{outline:3px solid var(--primary);outline-offset:-3px;}
   .disc .sub{display:block;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.4;}
   .plan-head .btn{position:relative;z-index:1;padding:0 16px;}
   .chev{pointer-events:none;width:28px;height:28px;flex:none;color:var(--muted);transition:transform .2s;}
@@ -176,7 +190,7 @@
   .plan-tabs::-webkit-scrollbar{display:none;}
   .ptab{flex:1 0 72px;min-height:56px;border:none;background:transparent;color:var(--muted);border-radius:18px;padding:6px 4px;font-size:17px;font-weight:650;line-height:1.2;}
   .ptab small{display:block;font-weight:400;font-size:14px;margin-top:2px;}
-  .ptab.sel{background:var(--accent);color:var(--on-accent);}
+  .ptab.sel{background:var(--primary);color:var(--on-primary);}
   .ptab:focus-visible{outline-offset:-3px;}
 
   .move{display:grid;grid-template-columns:26px 1fr auto;column-gap:8px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);}
@@ -184,7 +198,7 @@
   .plan-head + .move{margin-top:8px;}
   .move .idx{font-size:17px;color:var(--muted);}
   .move .name{font-size:18px;font-weight:650;line-height:1.3;}
-  .move .rep{font-size:17px;font-weight:650;color:var(--accent);white-space:nowrap;}
+  .move .rep{font-size:17px;font-weight:650;color:var(--primary);white-space:nowrap;}
   .move .hint{white-space:pre-line;grid-column:2 / -1;font-size:16px;color:var(--muted);margin-top:4px;}
 
   .sub-input{margin:10px 0 12px;}
@@ -212,7 +226,7 @@
   .jrow:last-child{padding-bottom:0;}
   .jempty{color:var(--muted);margin:14px 0 0;}
   .jd{font-size:16px;font-weight:650;display:flex;align-items:center;gap:8px;}
-  .jd .att{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;}
+  .jd .att{width:10px;height:10px;border-radius:50%;background:var(--primary);flex:none;}
   .jt{font-size:16px;color:var(--muted);margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
 
   .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:32px;}
@@ -233,9 +247,9 @@
   .chart svg{display:block;width:100%;height:auto;overflow:visible;margin-top:4px;}
   .chart text{fill:var(--muted);font-size:14px;}
   .chart line{stroke:var(--line);stroke-width:1.5;} .chart line.goal{stroke:var(--muted);stroke-dasharray:3 5;}
-  .chart polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;}
-  .chart .pt{fill:var(--accent);stroke:var(--panel);stroke-width:2;}
-  .chart .hit{fill:transparent;cursor:pointer;outline:none;} .chart .hit:focus-visible{stroke:var(--accent);stroke-width:2;}
+  .chart polyline{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;}
+  .chart .pt{fill:var(--primary);stroke:var(--panel);stroke-width:2;}
+  .chart .hit{fill:transparent;cursor:pointer;outline:none;} .chart .hit:focus-visible{stroke:var(--primary);stroke-width:2;}
   .stepper{display:flex;align-items:center;gap:12px;margin:18px 0 6px;}
   .stepper .field{flex:1;min-width:0;text-align:center;font-size:48px;font-weight:800;font-stretch:115%;padding:4px;line-height:1.2;}
   .stepper .mini{width:64px;height:64px;flex:none;font-size:32px;background:var(--panel-2);}
@@ -250,14 +264,18 @@
   .sheet-card{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border-radius:32px 32px 0 0;padding:24px 18px calc(20px + env(safe-area-inset-bottom));animation:rise .22s ease-out;}
   @keyframes rise{from{transform:translateY(40px);opacity:0;}}
   .sheet h2{font-size:20px;font-weight:750;margin:0 0 14px;}
-  .theme-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:28px;}
+  .theme-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:14px;}
+  .mode-row{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:5px;margin-bottom:28px;}
+  .mode-row .dchip{font-size:15px;}
   .theme-opt{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;background:transparent;border:none;border-radius:16px;padding:6px 0;font-size:clamp(12px, 3.6vw, 14px);color:var(--muted);}
-  .theme-opt .sw{width:min(54px, 100% - 6px);aspect-ratio:1/1;border-radius:50%;border:2px solid var(--line);}
+  .theme-opt .sw{width:min(60px, 100% - 6px);aspect-ratio:1/1;border-radius:50%;background:linear-gradient(135deg, var(--bg) 36%, var(--primary) 36% 68%, var(--accent) 68%);border:2px solid var(--line);}
   .theme-opt.sel{color:var(--text);font-weight:650;}
-  .theme-opt.sel .sw{border-color:var(--panel);box-shadow:0 0 0 3px var(--text);}
+  .theme-opt.sel .sw{border-color:transparent;background-clip:padding-box;}
+  .theme-opt.sel .sw{outline:3px solid var(--ring);outline-offset:0;}
+  .theme-row{--ring:var(--text);}
   .day-chips{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
   .dchip{min-width:0;height:52px;padding:0;border-radius:16px;border:none;background:var(--bg);color:var(--muted);font-size:16px;font-weight:600;}
-  .dchip.sel{background:var(--accent);color:var(--on-accent);font-weight:750;}
+  .dchip.sel{background:var(--primary);color:var(--on-primary);font-weight:750;}
   .day-note{font-size:15px;color:var(--muted);margin:12px 0 20px;}
 
   .pause-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
@@ -284,7 +302,7 @@
   .modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:14px;}
   .modal-actions .primary{min-width:132px;}
   .pass-card{text-align:center;padding-top:28px;}
-  .pass-icon{color:var(--accent);display:flex;justify-content:center;margin-bottom:12px;}
+  .pass-icon{color:var(--pass);display:flex;justify-content:center;margin-bottom:12px;}
   .pass-icon svg{transform:rotate(-8deg);}
   .pass-text{color:var(--muted);font-size:17px;margin:10px 0 22px;}
 
@@ -399,14 +417,13 @@
   };
   const K_ATT="tempo:attended:v1", K_MOVES="tempo:moves:v1", K_SUB="tempo:sub:v1", K_THEME="tempo:theme:v1", K_PLANS="tempo:plans:v2", K_SCHED="tempo:sched:v1", K_BYDAY="tempo:plansByDay:v3", K_SCHED_H="tempo:schedHist:v1", K_NOTES="tempo:notes:v1", K_PASS="tempo:passes:v1", K_PAUSE="tempo:pauses:v1", K_GOAL="tempo:goal:v1", K_BACKUP="tempo:lastBackup:v1";
 
-  /* bg a accent musí odpovídat --bg a --accent v CSS */
-  const THEMES=[
-    {id:"dark",  name:"Parket",   bg:"#1E1026", accent:"#B8E986"},
-    {id:"light", name:"Sál",      bg:"#F5EFE3", accent:"#2F56D9"},
-    {id:"wine",  name:"Vínová",   bg:"#2B0D19", accent:"#6FDDB8"},
-    {id:"coal",  name:"Antracit", bg:"#151A1B", accent:"#FF8A75"},
-    {id:"navy",  name:"Námořní",  bg:"#0B1730", accent:"#FF9F4A"}
-  ];
+  /* barvy jsou jen v CSS ([data-theme="id-dark|light"]). Uložená volba je "id:režim", režim auto = podle telefonu. */
+  const THEMES=[ {id:"borovice",name:"Borovice"}, {id:"kobalt",name:"Kobalt"}, {id:"svestka",name:"Švestka"}, {id:"grafit",name:"Grafit"} ];
+  const MODES=[ {id:"auto",name:"Podle telefonu"}, {id:"light",name:"Světlá"}, {id:"dark",name:"Tmavá"} ];
+  const OLD_THEMES={dark:"svestka:dark",light:"kobalt:light",wine:"svestka:dark",coal:"grafit:dark",navy:"kobalt:dark"};
+  const normTheme=t=>{ t=Object.hasOwn(OLD_THEMES,t)?OLD_THEMES[t]:String(t); const [id,mode]=t.split(":");
+    return THEMES.some(x=>x.id===id)&&MODES.some(x=>x.id===mode)?id+":"+mode:null; };
+  const sysLight=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
 
   const DEFAULT_MOVES=[
     {name:"Rozehřátí", rep:"5 min", hint:"Rozhýbat se, roztančit. Tohle umíš líp než já."},
@@ -547,7 +564,7 @@
   /* days = aktuální tréninkové dny (hodnoty getDay), byDay = plán pro každý den.
      schedHist = historie rozvrhu: [{from:"YYYY-MM-DD", days:[…]}]; každý den v minulosti
      se hodnotí podle rozvrhu platného v ten den, takže změna dnů nerozbije starý streak. */
-  let attended=new Set(), days=[0,2,4], byDay={}, schedHist=[], notes={}, planIx=0, theme="dark", editing=false;
+  let attended=new Set(), days=[0,2,4], byDay={}, schedHist=[], notes={}, planIx=0, theme="svestka:auto", editing=false;
   /* propustky: avail = k dispozici (max 3), credited = kolik milníků po 10 trénincích už je započítaných,
      used = dny pokryté propustkou. passEvents = fronta oznámení pro modal. */
   const PASS_MAX=3, PASS_EVERY=10;
@@ -645,9 +662,7 @@
     }
     days.forEach(d=>{ if(!byDay[d]) byDay[d]=seed?clonePlan(seed):normPlan(null); });
     upgradePlans();
-    const t=store.get(K_THEME);
-    if(t&&THEMES.some(x=>x.id===t)) theme=t;
-    else theme=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";
+    theme=normTheme(store.get(K_THEME))||theme;
     /* předvybrat plán na dnešek, případně na nejbližší tréninkový den */
     const today=startOfToday();
     for(let i=0;i<7;i++){ const ix=planIxFor(addDays(today,i)); if(ix>-1){ planIx=ix; break; } }
@@ -719,21 +734,26 @@
   function monthTotal(){ let c=0; for(const k of attended){ const [y,m]=k.split("-").map(Number); if(y===view.getFullYear()&&m===view.getMonth()+1) c++; } return c; }
 
   /* ===== theme ===== */
-  function applyTheme(id){
-    theme=id; document.documentElement.setAttribute("data-theme",id);
-    const t=THEMES.find(x=>x.id===id); if(t){ const meta=$("metaTheme"); if(meta) meta.setAttribute("content",t.bg); }
+  const modeNow=()=>{ const m=theme.split(":")[1]; return m==="auto"?(sysLight&&sysLight.matches?"light":"dark"):m; };
+  function applyTheme(t){
+    theme=t; const root=document.documentElement;
+    root.setAttribute("data-theme",theme.split(":")[0]+"-"+modeNow());
+    $("metaTheme").setAttribute("content",getComputedStyle(root).getPropertyValue("--bg").trim());
     saveTheme(); renderThemeOpts();
   }
+  if(sysLight&&sysLight.addEventListener) sysLight.addEventListener("change",()=>{ if(theme.endsWith(":auto")) applyTheme(theme); });
   function renderThemeOpts(){
     const pop=$("sheetCard"); pop.innerHTML="";
     pop.appendChild(h("h2",{text:"Barevné téma"}));
     const row=h("div",{class:"theme-row"});
-    THEMES.forEach(t=>{
-      const sw=h("span",{class:"sw"}); sw.style.background=`linear-gradient(135deg, ${t.bg} 50%, ${t.accent} 50%)`;
-      row.appendChild(h("button",{class:"theme-opt"+(t.id===theme?" sel":""),"aria-pressed":t.id===theme?"true":"false",
-        onClick:()=>applyTheme(t.id)}, sw, h("span",{text:t.name})));
-    });
+    const [curId,curMode]=theme.split(":");
+    THEMES.forEach(t=>row.appendChild(h("button",{class:"theme-opt"+(t.id===curId?" sel":""),"aria-pressed":t.id===curId?"true":"false",
+      onClick:()=>applyTheme(t.id+":"+curMode)}, h("span",{class:"sw","data-theme":t.id+"-"+modeNow()}), h("span",{text:t.name}))));
     pop.appendChild(row);
+    const modes=h("div",{class:"mode-row"});
+    MODES.forEach(m=>modes.appendChild(h("button",{class:"dchip"+(m.id===curMode?" sel":""),"aria-pressed":m.id===curMode?"true":"false",text:m.name,
+      onClick:()=>applyTheme(curId+":"+m.id)})));
+    pop.appendChild(modes);
     pop.appendChild(h("h2",{text:"Tréninkové dny"}));
     const chips=h("div",{class:"day-chips"});
     [1,2,3,4,5,6,0].forEach(d=>{
@@ -1198,7 +1218,7 @@
         days=daysOn(startOfToday()).slice();
         days.forEach(x=>{ if(!byDay[x]) byDay[x]=normPlan(null); });
         planIx=Math.min(planIx,days.length-1);
-        if(typeof d.theme==="string"&&THEMES.some(x=>x.id===d.theme)) theme=d.theme;
+        theme=normTheme(d.theme)||theme;
         upgradePlans(); saveAtt(); saveSched(); savePlans(); applyTheme(theme); renderAll();
       }catch(err){ alert("Tohle nevypadá jako záloha z Drž tempo."); }
       finally{ e.target.value=""; }
