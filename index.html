@@ -28,11 +28,11 @@
   }
 
   /* ===== THEMES =====
-     Čtyři témata, každé tmavé a světlé. --primary: razítka, tlačítka, vybrané položky.
-     --accent: karta s tempem. --pass: propustky (akcent je na světlém pozadí
+     Čtyři témata, každé tmavé a světlé. --primary: karta s tempem, razítka, tlačítka, vybrané položky.
+     --accent: graf cíle. --pass: propustky (akcent je na světlém pozadí
      moc bledý na drobné ikony, proto tam mají hlavní barvu). */
-  [data-theme$="-dark"]{color-scheme:dark; --danger:#FF9DB0; --pass:var(--accent);}
-  [data-theme$="-light"]{color-scheme:light; --danger:#B0243C; --pass:var(--primary);}
+  [data-theme$="-dark"]{color-scheme:dark; --danger:#FF9DB0; --pass:var(--accent); --pt-ring:var(--panel);}
+  [data-theme$="-light"]{color-scheme:light; --danger:#B0243C; --pass:var(--primary); --pt-ring:var(--primary);}
   [data-theme="borovice-dark"]{
     --bg:#0E1814; --panel:#1A2822; --panel-2:#2E4239; --line:#2F4239; --text:#EEF4F0; --muted:#9DB0A6;
     --primary:#4CC38A; --on-primary:#0E1814; --accent:#FFC12F; --on-accent:#2A1D00;
@@ -103,7 +103,7 @@
   .stat{background:var(--panel);border-radius:28px;padding:18px 18px 20px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;}
   .stat .v{font-weight:800;font-size:44px;line-height:1;}
   .stat .u{font-size:16px;line-height:1.25;color:var(--muted);margin:8px 0 0;}
-  .stat.hero{background:var(--accent);color:var(--on-accent);}
+  .stat.hero{background:var(--primary);color:var(--on-primary);}
   .stat.hero .v{font-size:clamp(76px, 25vw, 104px);line-height:.88;letter-spacing:-.045em;margin-left:-.04em;}
   .stat.hero .v.long{font-size:clamp(58px, 19.5vw, 82px);line-height:1.1;}
   .stat .v.long{font-size:clamp(32px, 10.5vw, 42px);}
@@ -247,8 +247,9 @@
   .chart svg{display:block;width:100%;height:auto;overflow:visible;margin-top:4px;}
   .chart text{fill:var(--muted);font-size:14px;}
   .chart line{stroke:var(--line);stroke-width:1.5;} .chart line.goal{stroke:var(--muted);stroke-dasharray:3 5;}
-  .chart polyline{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;}
-  .chart .pt{fill:var(--primary);stroke:var(--panel);stroke-width:2;}
+  .chart .area{fill:var(--accent);opacity:.22;}
+  .chart polyline{fill:none;stroke:var(--accent);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;}
+  .chart .pt{fill:var(--accent);stroke:var(--pt-ring);stroke-width:2;} /* na bílé kartě drží body čitelné obrys v hlavní barvě */
   .chart .hit{fill:transparent;cursor:pointer;outline:none;} .chart .hit:focus-visible{stroke:var(--primary);stroke-width:2;}
   .stepper{display:flex;align-items:center;gap:12px;margin:18px 0 6px;}
   .stepper .field{flex:1;min-width:0;text-align:center;font-size:48px;font-weight:800;font-stretch:115%;padding:4px;line-height:1.2;}
@@ -1075,8 +1076,9 @@
       <line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/><line class="goal" x1="0" x2="${W}" y1="${y(goal.target)}" y2="${y(goal.target)}"/>
       <text x="0" y="${y(goal.target)-8}">cíl ${goal.target}</text>
       <text x="0" y="${H-6}">${dayMonth(keys[0])}</text><text x="${W}" y="${H-6}" text-anchor="end">${dayMonth(keys[keys.length-1])}</text>
+      <polygon class="area" points="${x(keys[0]).toFixed(1)},${y(0)} ${pts.join(" ")} ${x(keys[keys.length-1]).toFixed(1)},${y(0)}"/>
       <polyline points="${pts.join(" ")}"/>
-      ${keys.map((k,i)=>{ const [cx0,cy0]=pts[i].split(","); return `<circle class="pt${k===pick?" sel":""}" cx="${cx0}" cy="${cy0}" r="${k===pick?7:4.5}"/><circle class="hit" data-k="${k}" tabindex="0" role="button" aria-label="${noteDateLbl(k)}: ${goal.log[k]}" cx="${cx0}" cy="${cy0}" r="18"/>`; }).join("")}
+      ${keys.map((k,i)=>{ const [cx0,cy0]=pts[i].split(","); return `<circle class="pt${k===pick?" sel":""}" cx="${cx0}" cy="${cy0}" r="${k===pick?7.5:5}"/><circle class="hit" data-k="${k}" tabindex="0" role="button" aria-label="${noteDateLbl(k)}: ${goal.log[k]}" cx="${cx0}" cy="${cy0}" r="18"/>`; }).join("")}
     </svg>`;
     const sel=k=>{ goalPick=k; const n=goalChart(keys); fig.replaceWith(n); const c=n.querySelector(`[data-k="${k}"]`); if(c) c.focus({preventScroll:true}); };
     box.querySelectorAll(".hit").forEach(c=>{ c.addEventListener("click",()=>sel(c.dataset.k)); c.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); sel(c.dataset.k); } }); });
