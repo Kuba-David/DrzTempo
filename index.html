@@ -297,9 +297,26 @@
   .feel .knob{position:absolute;top:8px;left:calc((100% - 40px)*var(--p,2)/4);width:40px;height:40px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 5px var(--panel);transition:left .12s ease-out;}
   .feel input:focus-visible ~ .knob{outline:3px solid var(--text);outline-offset:3px;}
   .feel .ends{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;font-size:clamp(14px,4.4vw,15px);color:var(--muted);padding-bottom:10px;} .feel .ends span:last-child{text-align:right;}
-  #feelModal.arm .modal-card{pointer-events:none;}
-  #feelSkip{padding:0 16px;}
-  .note-feel{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;} .note-feel[hidden]{display:none;} .note-feel svg{width:24px;height:24px;flex:none;}
+  .feel-now > div{min-width:0;}
+  .feel-now span{display:block;line-height:32px;white-space:nowrap;}
+  /* druhý řádek má pevnou výšku, aby okno při prvním dotyku neposkočilo */
+  .feel-sub{position:relative;height:24px;font-size:15px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:24px;color:var(--muted);white-space:nowrap;}
+  .feel-clear{display:block;padding:0;border:none;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;}
+  .feel-clear::after{content:"";position:absolute;inset:-6px -12px -14px;}
+  .feel-sub i{font-style:normal;} .feel-sub i[hidden],.feel-clear[hidden],#feelPart[hidden]{display:none;}
+  /* bez hodnocení: posuvník čeká na dotyk */
+  .unrated .feel-now span{font-size:22px;color:var(--muted);}
+  .unrated .feel-now svg{background:var(--panel-2);color:var(--muted);}
+  .unrated .knob{background:var(--panel-2);border:3px solid var(--muted);}
+
+  /* ===== okno dne: pocit, deník, razítko ===== */
+  #dayModal{place-items:normal;overflow-y:auto;overscroll-behavior:contain;}
+  #dayModal .modal-card{margin:auto;outline:none;}
+  #dayModal.arm .modal-card{pointer-events:none;}
+  #dayModal .lbl{margin-top:10px;}
+  #dayModal .note-ta{margin-top:6px;min-height:84px;resize:none;}
+  #dayModal .modal-actions .primary{flex:1;min-width:0;max-width:180px;margin-left:auto;padding:0 12px;}
+  #stampDel{padding:0 12px 0 0;text-align:left;}
   .stepper .field{flex:1;min-width:0;text-align:center;font-size:48px;font-weight:800;font-stretch:115%;padding:4px;line-height:1.2;}
   .stepper .mini{width:64px;height:64px;flex:none;font-size:32px;background:var(--panel-2);}
   .lbl{display:block;font-size:15px;color:var(--muted);margin-top:12px;min-width:0;}
@@ -355,7 +372,7 @@
   .modal-card .note-ta{user-select:text;-webkit-user-select:text;}
   .modal-title{font-size:24px;font-weight:750;line-height:1.2;}
   .modal-sub{font-size:16px;color:var(--muted);margin-top:4px;}
-  .note-ta{display:block;margin-top:16px;min-height:140px;resize:vertical;line-height:1.45;}
+  .note-ta{display:block;line-height:1.45;}
   .modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:14px;}
   .modal-actions .primary{min-width:132px;}
   .pass-card{text-align:center;padding-top:28px;}
@@ -470,33 +487,23 @@
     </div>
   </div>
 
-  <div class="modal" id="noteModal" hidden role="dialog" aria-modal="true" aria-labelledby="noteTitle">
-    <div class="modal-card">
-      <div class="modal-title" id="noteTitle">—</div>
-      <div class="modal-sub">Poznámka k tréninku — váhy, pocity, co šlo a co ne.</div>
-      <button class="btn wide note-feel" id="noteFeel" hidden></button>
-      <textarea class="field note-ta" id="noteText" placeholder="Např. „Dnes se cvičilo dobře, dřepy s 12 kg.“"></textarea>
-      <div class="modal-actions">
-        <button class="btn danger" id="noteDel">Smazat</button>
-        <button class="btn primary" id="noteSave">Uložit</button>
+  <div class="modal" id="dayModal" hidden role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <div class="modal-card" tabindex="-1">
+      <div class="modal-title" id="dayTitle">—</div>
+      <div id="feelPart">
+        <div class="modal-sub">Jaký byl trénink?</div>
+        <div class="feel-now"><svg viewBox="0 0 24 24" id="feelFace" aria-hidden="true"></svg>
+          <div><span id="feelWord" aria-hidden="true"></span><div class="feel-sub"><i id="feelTip" aria-hidden="true">Posuň nebo ťukni</i><button class="feel-clear" id="feelClear">Zrušit hodnocení</button></div></div></div>
+        <div class="feel" id="feelBox">
+          <input type="range" id="feelRange" min="1" max="5" step="1" aria-label="Pocit z tréninku">
+          <div class="track" aria-hidden="true"></div><div class="knob" aria-hidden="true"></div>
+          <div class="ends" aria-hidden="true"><span>Fakt na prd</span><span>Normálka</span><span>Fantastický</span></div>
+        </div>
       </div>
-    </div>
-  </div>
-
-  <div class="modal" id="feelModal" hidden role="dialog" aria-modal="true" aria-labelledby="feelTitle">
-    <div class="modal-card">
-      <div class="modal-title" id="feelTitle">Jaký byl trénink?</div>
-      <div class="modal-sub" id="feelDate"></div>
-      <div class="feel-now" aria-hidden="true"><svg viewBox="0 0 24 24" id="feelFace"></svg><span id="feelWord"></span></div>
-      <div class="feel" id="feelBox">
-        <input type="range" id="feelRange" min="1" max="5" step="1" aria-label="Pocit z tréninku">
-        <div class="track" aria-hidden="true"></div><div class="knob" aria-hidden="true"></div>
-        <div class="ends" aria-hidden="true"><span>Fakt na prd</span><span>Normálka</span><span>Fantastický</span></div>
-      </div>
+      <label class="lbl">Do deníku (nepovinné)<textarea class="field note-ta" id="noteText" rows="2" placeholder="Např. „Dnes se cvičilo dobře, dřepy s 12 kg.“"></textarea></label>
       <div class="modal-actions">
-        <button class="btn danger" id="feelDel">Smazat</button>
-        <button class="btn" id="feelSkip">Přeskočit</button>
-        <button class="btn primary" id="feelSave">Uložit</button>
+        <button class="btn danger" id="stampDel">Odebrat razítko</button>
+        <button class="btn primary" id="daySave">Uložit</button>
       </div>
     </div>
   </div>
@@ -697,7 +704,7 @@
     (Array.isArray(a)?a:[]).filter(p=>p&&isKey(p.from)&&isKey(p.to)&&p.from<=p.to).map(p=>({from:p.from,to:p.to}))
       .sort((x,y)=>x.from<y.from?-1:1).forEach(p=>{ const l=out[out.length-1]; if(l&&p.from<=l.to){ if(p.to>l.to) l.to=p.to; } else out.push(p); });
     return out; };
-  /* pocit z tréninku: 5 = Fantastický … 1 = Fakt na prd. Odebrané razítko pocit jen skryje, kvůli překliknutí. */
+  /* pocit z tréninku: 5 = Fantastický … 1 = Fakt na prd. Odebrané razítko pocit jen skryje, po vrácení je zpátky. */
   const FEELS=[null,"Fakt na prd","Nic moc","Normálka","Dobrý","Fantastický"];
   let feels={};
   const normFeels=o=>{ const r={}; if(o&&typeof o==="object"&&!Array.isArray(o)) for(const k in o){ if(isKey(k)&&Number.isInteger(o[k])&&o[k]>=1&&o[k]<=5) r[k]=o[k]; } return r; };
@@ -1085,7 +1092,8 @@
       if(d>today&&!done){ btn.classList.add("out"); btn.disabled=true; }
       btn.setAttribute("aria-pressed",done?"true":"false");
       btn.setAttribute("aria-label",`${day}. ${MONTHS_GEN[m]} ${y}${done?" – orazítkováno":""}${frozen?" – kryto propustkou":""}${paused?" – pauza":""}${notes[k]?" – s poznámkou":""}`);
-      /* klik = razítko; dlouhé podržení (nebo pravé tlačítko) = poznámka ke dni.
+      /* ťuknutí dá razítko a otevře okno dne; na orazítkovaném dni okno jen otevře (razítko se odebírá v něm).
+         Dlouhé podržení (nebo pravé tlačítko) otevře okno i bez razítka.
          Modal se otevírá až po puštění prstu — kdyby se objevil už během držení,
          Android na prvku pod prstem spustí výběr textu. */
       let lpTimer=null, lpFired=false, ptrType="mouse", x0=0, y0=0;
@@ -1093,24 +1101,21 @@
       btn.addEventListener("pointerdown",e=>{ ptrType=e.pointerType||"mouse"; lpFired=lpHeld=false; x0=e.clientX; y0=e.clientY; lpCancel();
         lpTimer=setTimeout(()=>{ lpFired=lpHeld=true; haptic(); },500); });
       btn.addEventListener("pointermove",e=>{ if(Math.hypot(e.clientX-x0,e.clientY-y0)>10) lpCancel(); }); /* tah není podržení */
-      btn.addEventListener("pointerup",()=>{ lpCancel(); lpHeld=false; if(lpFired) openNote(k); });
+      btn.addEventListener("pointerup",()=>{ lpCancel(); lpHeld=false; if(lpFired) openDay(k); });
       btn.addEventListener("pointerleave",lpCancel);
       btn.addEventListener("pointercancel",()=>{ lpCancel(); lpFired=lpHeld=false; });
       btn.addEventListener("contextmenu",ev=>{ ev.preventDefault();
-        if(ptrType==="mouse"&&!lpFired){ lpCancel(); lpFired=true; openNote(k); } });
+        if(ptrType==="mouse"&&!lpFired){ lpCancel(); lpFired=true; openDay(k); } });
       btn.addEventListener("click",()=>{
         if(lpFired){ lpFired=false; return; }
-        const stamped=!attended.has(k);
-        if(!stamped){ attended.delete(k); }
-        else{
+        if(!attended.has(k)){
           attended.add(k);
           /* dodatečné razítko na den krytý propustkou → propustka se vrací */
           const ui=passes.used.indexOf(k);
           if(ui>-1){ passes.used.splice(ui,1); passes.avail=Math.min(PASS_MAX,passes.avail+1); savePass(); }
-          btn.classList.add("pop"); setTimeout(()=>btn.classList.remove("pop"),360);
+          saveAtt(); reconcilePasses(); renderCal(); renderJournal();
         }
-        saveAtt(); reconcilePasses(); renderCal(); renderJournal();
-        if(stamped) openFeel(k);
+        openDay(k);
       });
       grid.appendChild(btn);
     }
@@ -1177,7 +1182,7 @@
     $("passModal").querySelector(".pass-icon").hidden=ev.type==="goal";
     $("passModal").hidden=false;
   }
-  function flushPassEvents(){ if(!$("passModal").hidden||!$("feelModal").hidden) return; const ev=passEvents.shift(); if(ev) showPassModal(ev); }
+  function flushPassEvents(){ if(!$("passModal").hidden||!$("dayModal").hidden) return; const ev=passEvents.shift(); if(ev) showPassModal(ev); }
   $("passOk").addEventListener("click",()=>{ $("passModal").hidden=true; flushPassEvents(); });
   $("passModal").addEventListener("click",e=>{ if(e.target===$("passModal")){ $("passModal").hidden=true; flushPassEvents(); } });
   $("passes").addEventListener("click",()=>{ passEvents.push({type:"info"}); flushPassEvents(); });
@@ -1387,28 +1392,49 @@
 
   /* ===== pocit z tréninku ===== */
   const faceSvg=v=>{ const e=(15-(v-3)*.7).toFixed(1); return `<g class="face"><circle class="eye" cx="8.6" cy="9.6" r="1.5"/><circle class="eye" cx="15.4" cy="9.6" r="1.5"/><path d="M7.4 ${e}Q12 ${(15+(v-3)*2.4).toFixed(1)} 16.6 ${e}"/></g>`; };
-  let feelKey=null, feelVal=3, feelMoved=false, armTimer=null;
+  /* okno dne: pocit (jen u orazítkovaných dnů), zápis do deníku a odebrání razítka.
+     Zavírá se vždy stejně a uloží, co je v něm; pocit 0 = bez hodnocení, do grafu se nepočítá. */
+  let dayKey=null, feelVal=0, tapIn=null, armTimer=null;
   function setFeel(v){
-    feelVal=v; $("feelRange").value=v; $("feelRange").setAttribute("aria-valuetext",FEELS[v]);
-    $("feelBox").style.setProperty("--p",v-1); $("feelWord").textContent=FEELS[v]; $("feelFace").innerHTML=faceSvg(v);
+    feelVal=v; const name=v?FEELS[v]:"Bez hodnocení";
+    $("feelRange").value=v||3; $("feelRange").setAttribute("aria-valuetext",name);
+    $("feelBox").style.setProperty("--p",(v||3)-1); $("feelWord").textContent=name; $("feelFace").innerHTML=faceSvg(v||3);
+    $("feelPart").classList.toggle("unrated",!v); $("feelClear").hidden=!v; $("feelTip").hidden=!!v;
   }
-  function openFeel(k){
-    feelKey=k; feelMoved=false; setFeel(feels[k]||3);
-    $("feelDate").textContent=noteDateLbl(k); $("feelDel").hidden=!feels[k]; $("feelSkip").hidden=!!feels[k];
+  function fitNote(){ const t=$("noteText"); t.style.height="auto"; t.style.height=Math.min(200,t.scrollHeight+t.offsetHeight-t.clientHeight)+"px"; }
+  function openDay(k){
+    const m=$("dayModal"), done=attended.has(k); dayKey=k; tapIn=null;
+    $("dayTitle").textContent=noteDateLbl(k);
+    $("feelPart").hidden=$("stampDel").hidden=!done; setFeel(feels[k]||0);
+    $("noteText").value=notes[k]||"";
     /* druhé ťuknutí, které ještě patřilo dni v kalendáři, nesmí nic nastavit ani okno zavřít */
-    const m=$("feelModal"); m.classList.add("arm"); clearTimeout(armTimer); armTimer=setTimeout(()=>m.classList.remove("arm"),350);
-    m.hidden=false; $("feelRange").focus({preventScroll:true});
+    m.classList.add("arm"); clearTimeout(armTimer); armTimer=setTimeout(()=>m.classList.remove("arm"),350);
+    m.hidden=false; m.scrollTop=0; fitNote(); fitDay();
+    /* textové pole se schválně nezaostřuje: klávesnice by zakryla posuvník */
+    (done?$("feelRange"):m.querySelector(".modal-card")).focus({preventScroll:true});
   }
-  function closeFeel(save){
-    if(save){ feels[feelKey]=feelVal; saveFeels(); feelPick=null; feelPage=0; }
-    $("feelRange").blur(); $("feelModal").hidden=true; feelKey=null;
-    renderFeel(); if(!$("noteModal").hidden) renderNoteFeel();
-    flushPassEvents();
+  function closeDay(unstamp){
+    if(!dayKey) return;
+    const k=dayKey, v=$("noteText").value.trim(); dayKey=null;
+    if(v!==(notes[k]||"")){ if(v) notes[k]=v; else delete notes[k]; saveNotes(); }
+    if(attended.has(k)&&feelVal!==(feels[k]||0)){ if(feelVal) feels[k]=feelVal; else delete feels[k]; saveFeels(); feelPick=null; feelPage=0; }
+    if(unstamp===true){ attended.delete(k); saveAtt(); reconcilePasses(); }
+    if(document.activeElement) document.activeElement.blur();
+    $("dayModal").hidden=true;
+    renderCal(); renderJournal();
   }
+  /* klávesnice se na telefonu kreslí přes stránku: okno se posune nad ni a ukáže i tlačítka */
+  function fitDay(){
+    const m=$("dayModal"), vv=window.visualViewport; if(m.hidden||!vv||vv.scale>1.01) return;
+    const below=Math.max(0,Math.round(m.clientHeight-vv.height-vv.offsetTop)), kb=below>80;
+    m.style.paddingTop=kb?16+Math.max(0,Math.round(vv.offsetTop))+"px":""; m.style.paddingBottom=kb?16+below+"px":"";
+    if(kb&&document.activeElement===$("noteText")) m.scrollTop=m.scrollHeight;
+  }
+  if(window.visualViewport) ["resize","scroll"].forEach(t=>visualViewport.addEventListener(t,fitDay));
   (function(){
-    const box=$("feelBox"), m=$("feelModal"); let id=null, down=false;
+    const box=$("feelBox"), m=$("dayModal"); let id=null;
     for(let i=0;i<5;i++){ const t=h("i",{}); t.style.left=`calc(20px + (100% - 40px)*${i}/4)`; box.querySelector(".track").appendChild(t); }
-    const move=(v,tick)=>{ feelMoved=true; if(v===feelVal) return; setFeel(v); if(tick) haptic(); };
+    const move=(v,tick)=>{ if(v===feelVal) return; setFeel(v); if(tick) haptic(); };
     /* vlastní tah: na iPhonu nativní posuvník nereaguje na ťuknutí vedle jezdce */
     const at=e=>{ const r=box.getBoundingClientRect(); return 1+Math.max(0,Math.min(4,Math.round((e.clientX-r.left-20)/(r.width-40)*4))); };
     box.addEventListener("pointerdown",e=>{ if(!e.isPrimary||e.button>0) return; id=e.pointerId; try{ box.setPointerCapture(id); }catch(x){} move(at(e),true); });
@@ -1417,19 +1443,16 @@
     box.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
     ["pointerup","pointercancel"].forEach(t=>box.addEventListener(t,()=>{ id=null; }));
     $("feelRange").addEventListener("input",e=>move(+e.target.value));
-    $("feelSave").addEventListener("click",()=>closeFeel(true));
-    $("feelSkip").addEventListener("click",()=>closeFeel());
-    $("feelDel").addEventListener("click",()=>{ delete feels[feelKey]; saveFeels(); feelPick=null; closeFeel(); });
-    /* ťuknutí vedle okna: posunutý pocit se uloží, netknutý ne */
-    m.addEventListener("pointerdown",e=>{ down=e.target===m&&!m.classList.contains("arm"); });
-    m.addEventListener("click",e=>{ if(e.target===m&&down){ down=false; closeFeel(feelMoved); } });
+    $("feelRange").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); move(+e.target.value); } }); /* potvrdit Normálku z klávesnice */
+    $("feelClear").addEventListener("click",()=>{ setFeel(0); $("feelRange").focus({preventScroll:true}); });
+    $("noteText").addEventListener("input",fitNote);
+    $("daySave").addEventListener("click",()=>closeDay());
+    $("stampDel").addEventListener("click",()=>closeDay(true));
+    /* počítá se jen ťuknutí, které začalo až v okně: klik doznívající po podržení dne nesmí nic zmáčknout */
+    m.addEventListener("pointerdown",e=>{ tapIn=m.classList.contains("arm")?null:e.target===m?"back":"card"; },true);
+    m.addEventListener("click",e=>{ if(e.detail&&!tapIn){ e.stopPropagation(); e.preventDefault(); } },true);
+    m.addEventListener("click",e=>{ if(e.target===m&&tapIn==="back") closeDay(); });
   })();
-  function renderNoteFeel(){
-    const b=$("noteFeel"), v=feels[noteKey]; b.hidden=!attended.has(noteKey); b.innerHTML="";
-    if(v) b.insertAdjacentHTML("beforeend",`<svg viewBox="5 6 14 14" aria-hidden="true">${faceSvg(v)}</svg>`);
-    b.appendChild(h("span",{text:v?`Pocit: ${FEELS[v].toLowerCase()}`:"Přidat pocit z tréninku"}));
-  }
-  $("noteFeel").addEventListener("click",()=>openFeel(noteKey));
 
   const FEEL_PAGE=12; /* čtyři týdny po třech trénincích */
   let feelOpen=false, feelPage=0, feelPick=null;
@@ -1438,7 +1461,7 @@
     el.appendChild(cardHead(el,feelOpen,"Pocity z tréninků", n?"naposledy "+FEELS[feels[keys[n-1]]].toLowerCase():"zatím bez hodnocení",null,
       ()=>{ feelOpen=!feelOpen; feelPage=0; feelPick=null; renderFeel(); }));
     if(!feelOpen) return;
-    if(!n){ el.appendChild(h("p",{class:"jempty",text:"Na pocit se zeptám po každém razítku. Starší tréninky ohodnotíš podržením dne v kalendáři."})); return; }
+    if(!n){ el.appendChild(h("p",{class:"jempty",text:"Na pocit se zeptám po každém razítku. Starší tréninky ohodnotíš ťuknutím na den v kalendáři."})); return; }
     const pages=Math.ceil(n/FEEL_PAGE); feelPage=Math.min(feelPage,pages-1);
     const from=Math.max(0,n-FEEL_PAGE*(feelPage+1)), shown=keys.slice(from,from+FEEL_PAGE);
     el.appendChild(feelChart(shown));
@@ -1475,12 +1498,12 @@
     const keys=Object.keys(notes).sort().reverse();
     j.appendChild(cardHead(j,journalOpen,"Deník",
       keys.length?`${keys.length} ${pluralN(keys.length,"poznámka","poznámky","poznámek")}`:"zatím prázdný",
-      h("button",{class:"btn",text:"+ Dnešek",onClick:()=>openNote(keyOf(new Date()))}),
+      h("button",{class:"btn",text:"+ Dnešek",onClick:()=>openDay(keyOf(new Date()))}),
       ()=>{ journalOpen=!journalOpen; journalAll=false; renderJournal(); }));
     if(!journalOpen) return;
-    if(!keys.length) j.appendChild(h("p",{class:"jempty",text:"Postřehy z tréninků: váhy, pocity, pokroky. Poznámku otevřeš i podržením dne v kalendáři."}));
+    if(!keys.length) j.appendChild(h("p",{class:"jempty",text:"Postřehy z tréninků: váhy, pocity, pokroky. Zapíšeš je po razítku, nebo kdykoli podržením dne v kalendáři."}));
     (journalAll?keys:keys.slice(0,JOURNAL_LAST)).forEach(k=>{
-      j.appendChild(h("button",{class:"jrow",onClick:()=>openNote(k)},
+      j.appendChild(h("button",{class:"jrow",onClick:()=>openDay(k)},
         h("div",{class:"jd"}, attended.has(k)?h("span",{class:"att","aria-label":"orazítkováno"}):null, noteDateLbl(k)),
         h("div",{class:"jt",text:notes[k]})
       ));
@@ -1489,36 +1512,6 @@
       text:journalAll?`Jen poslední ${JOURNAL_LAST}`:`Všechny poznámky (${keys.length})`,
       onClick:()=>{ journalAll=!journalAll; renderJournal(); if(!journalAll) j.scrollIntoView({block:"nearest"}); }}));
   }
-
-  let noteKey=null, noteDown=false;
-  function openNote(k){
-    noteKey=k;
-    $("noteTitle").textContent=noteDateLbl(k);
-    $("noteText").value=notes[k]||""; renderNoteFeel(); noteDown=false;
-    $("noteModal").hidden=false;
-    $("noteText").focus();
-  }
-  function closeNote(){
-    if(noteKey){
-      const v=$("noteText").value.trim();
-      if(v) notes[noteKey]=v; else delete notes[noteKey];
-      saveNotes(); noteKey=null;
-    }
-    $("noteModal").hidden=true;
-    renderCal(); renderJournal();
-  }
-  $("noteSave").addEventListener("click",closeNote);
-  $("noteDel").addEventListener("click",()=>{ $("noteText").value=""; closeNote(); });
-  /* zavřít klikem na pozadí — ale jen když tam klik i začal (jinak by modal
-     zavřelo už samotné puštění prstu po dlouhém podržení dne v kalendáři) */
-  let backdropDown=false;
-  /* klik doznívající po podržení dne nesmí nic v okně zmáčknout: počítá se jen ťuknutí, které v něm začalo */
-  $("noteModal").addEventListener("pointerdown",()=>{ noteDown=true; },true);
-  $("noteModal").addEventListener("click",e=>{ if(e.detail&&!noteDown){ e.stopPropagation(); e.preventDefault(); } },true);
-  $("noteModal").addEventListener("pointerdown",e=>{ backdropDown=(e.target===$("noteModal")); });
-  /* ghost-click po puštění dlouhého podržení dopadá na pozadí — nesmí sebrat fokus textarey */
-  $("noteModal").addEventListener("mousedown",e=>{ if(e.target===$("noteModal")) e.preventDefault(); });
-  $("noteModal").addEventListener("click",e=>{ if(e.target===$("noteModal")&&backdropDown){ backdropDown=false; closeNote(); } });
 
   /* ===== controls ===== */
   $("prev").addEventListener("click",()=>changeMonth(-1));
@@ -1575,7 +1568,7 @@
 
   $("gear").addEventListener("click",()=>{ openPop(); });
   $("themePop").addEventListener("click",e=>{ if(e.target===$("themePop")) closePop(); });
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("wMenu").hidden) closeMenu(); else if(!$("feelModal").hidden) closeFeel(); else if(!$("noteModal").hidden) closeNote(); else if(!$("goalModal").hidden) closeGoal(); else if(!$("passModal").hidden){ $("passModal").hidden=true; flushPassEvents(); } else closePop(); } });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("wMenu").hidden) closeMenu(); else if(!$("dayModal").hidden) closeDay(); else if(!$("goalModal").hidden) closeGoal(); else if(!$("passModal").hidden){ $("passModal").hidden=true; flushPassEvents(); } else closePop(); } });
 
   /* appka otevřená přes půlnoc: po návratu srovnat dnešek */
   let shownDay=keyOf(startOfToday());
