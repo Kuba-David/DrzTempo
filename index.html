@@ -29,10 +29,10 @@
 
   /* ===== THEMES =====
      Čtyři témata, každé tmavé a světlé. --primary: karta s tempem, razítka, tlačítka, vybrané položky.
-     --accent: graf cíle. --pass: propustky (akcent je na světlém pozadí
+     --accent: grafy (cíl, pocity). --pass: propustky (akcent je na světlém pozadí
      moc bledý na drobné ikony, proto tam mají hlavní barvu). */
-  [data-theme$="-dark"]{color-scheme:dark; --danger:#FF9DB0; --pass:var(--accent); --pt-ring:var(--panel);}
-  [data-theme$="-light"]{color-scheme:light; --danger:#B0243C; --pass:var(--primary); --pt-ring:var(--primary);}
+  [data-theme$="-dark"]{color-scheme:dark; --danger:#FF9DB0; --danger-bg:#8A2440; --on-danger:#FFE9ED; --pass:var(--accent); --pt-ring:var(--panel);}
+  [data-theme$="-light"]{color-scheme:light; --danger:#B0243C; --danger-bg:#FBD3DA; --on-danger:#8E1630; --pass:var(--primary); --pt-ring:var(--primary);}
   [data-theme="borovice-dark"]{
     --bg:#0E1814; --panel:#1A2822; --panel-2:#2E4239; --line:#2F4239; --text:#EEF4F0; --muted:#9DB0A6;
     --primary:#4CC38A; --on-primary:#0E1814; --accent:#FFC12F; --on-accent:#2A1D00;
@@ -165,6 +165,7 @@
   .btn{min-height:48px;border:none;border-radius:24px;padding:0 20px;font-weight:650;background:var(--panel-2);color:var(--text);flex:none;}
   .btn.primary{background:var(--primary);color:var(--on-primary);}
   .btn.danger{background:transparent;color:var(--danger);}
+  .btn.red{background:var(--danger-bg);color:var(--on-danger);}
   .btn.wide{width:100%;}
   .btn:active{opacity:.8;}
   /* 16px minimum — menší písmo ve formulářovém poli spouští na iOS auto-zoom při fokusu */
@@ -255,7 +256,7 @@
   .mrow b{font-size:17px;font-weight:650;} .mrow span{color:var(--muted);text-align:right;}
   .bar{height:14px;border-radius:7px;background:var(--panel-2);overflow:hidden;margin-top:8px;} .bar i{display:block;height:100%;min-width:14px;border-radius:7px;background:var(--primary);}
   .yhead{display:flex;align-items:center;justify-content:space-between;margin-top:14px;}
-  .yhead .mini{background:var(--panel-2);}
+  .yhead .mini{background:var(--panel-2);} .wsub{color:var(--muted);}
   .ygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;margin:12px -4px 0;}
   .ym{min-width:0;background:none;border:none;border-radius:14px;padding:8px 4px;text-align:left;}
   .ym:active{background:var(--panel-2);}
@@ -283,6 +284,22 @@
   .chart .pt{fill:var(--accent);stroke:var(--pt-ring);stroke-width:2;} /* na bílé kartě drží body čitelné obrys v hlavní barvě */
   .chart .hit{fill:transparent;cursor:pointer;outline:none;} .chart .hit:focus-visible{stroke:var(--primary);stroke-width:2;}
   .stepper{display:flex;align-items:center;gap:12px;margin:18px 0 6px;}
+  .chart .face{color:var(--muted);}
+  .face{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;} .face .eye{fill:currentColor;stroke:none;}
+
+  /* ===== pocit z tréninku ===== */
+  .feel-now{display:flex;align-items:center;gap:14px;margin-top:20px;font-size:28px;font-weight:800;font-stretch:115%;letter-spacing:-.02em;line-height:1.15;}
+  .feel-now svg{width:64px;height:64px;flex:none;border-radius:50%;background:var(--primary);color:var(--on-primary);}
+  .feel{position:relative;margin-top:16px;padding-top:56px;touch-action:none;cursor:pointer;}
+  .feel input{position:absolute;inset:0 0 auto;width:100%;height:56px;margin:0;opacity:0;pointer-events:none;}
+  .feel .track{position:absolute;left:0;right:0;top:20px;height:16px;border-radius:8px;background:var(--panel-2);}
+  .feel .track i{position:absolute;top:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--muted);}
+  .feel .knob{position:absolute;top:8px;left:calc((100% - 40px)*var(--p,2)/4);width:40px;height:40px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 5px var(--panel);transition:left .12s ease-out;}
+  .feel input:focus-visible ~ .knob{outline:3px solid var(--text);outline-offset:3px;}
+  .feel .ends{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;font-size:clamp(14px,4.4vw,15px);color:var(--muted);padding-bottom:10px;} .feel .ends span:last-child{text-align:right;}
+  #feelModal.arm .modal-card{pointer-events:none;}
+  #feelSkip{padding:0 16px;}
+  .note-feel{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;} .note-feel[hidden]{display:none;} .note-feel svg{width:24px;height:24px;flex:none;}
   .stepper .field{flex:1;min-width:0;text-align:center;font-size:48px;font-weight:800;font-stretch:115%;padding:4px;line-height:1.2;}
   .stepper .mini{width:64px;height:64px;flex:none;font-size:32px;background:var(--panel-2);}
   .lbl{display:block;font-size:15px;color:var(--muted);margin-top:12px;min-width:0;}
@@ -346,7 +363,7 @@
   .pass-icon svg{transform:rotate(-8deg);}
   .pass-text{color:var(--muted);font-size:17px;margin:10px 0 22px;}
 
-  @media (prefers-reduced-motion: reduce){ .day.pop,.sheet-card,.toast{animation:none;} .day,.chev,.plan,body{transition:none;} }
+  @media (prefers-reduced-motion: reduce){ .day.pop,.sheet-card,.toast{animation:none;} .day,.chev,.plan,.feel .knob,body{transition:none;} }
 </style>
 </head>
 <body>
@@ -394,6 +411,7 @@
     <section class="plan" id="plan" aria-label="Choreografie"></section>
     <section class="plan" id="goal" aria-label="Cíl"></section>
 
+    <section class="plan" id="feel" aria-label="Pocity z tréninků"></section>
     <section class="plan" id="journal" aria-label="Deník poznámek"></section>
     <section class="plan" id="year" aria-label="Celý rok"></section>
     <section class="plan" id="mile" aria-label="Další milník"></section>
@@ -425,7 +443,7 @@
     <div class="modal-card">
       <div class="modal-title" id="wMenuTitle">—</div>
       <div class="menu-list">
-        <button class="btn wide" id="wHide">Skrýt widget</button>
+        <button class="btn wide red" id="wHide">Skrýt widget</button>
         <button class="btn wide" id="wUp">Posunout nahoru</button>
         <button class="btn wide" id="wDown">Posunout dolů</button>
         <button class="btn wide quiet" id="wCancel">Zrušit</button>
@@ -456,10 +474,29 @@
     <div class="modal-card">
       <div class="modal-title" id="noteTitle">—</div>
       <div class="modal-sub">Poznámka k tréninku — váhy, pocity, co šlo a co ne.</div>
+      <button class="btn wide note-feel" id="noteFeel" hidden></button>
       <textarea class="field note-ta" id="noteText" placeholder="Např. „Dnes se cvičilo dobře, dřepy s 12 kg.“"></textarea>
       <div class="modal-actions">
         <button class="btn danger" id="noteDel">Smazat</button>
         <button class="btn primary" id="noteSave">Uložit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="feelModal" hidden role="dialog" aria-modal="true" aria-labelledby="feelTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="feelTitle">Jaký byl trénink?</div>
+      <div class="modal-sub" id="feelDate"></div>
+      <div class="feel-now" aria-hidden="true"><svg viewBox="0 0 24 24" id="feelFace"></svg><span id="feelWord"></span></div>
+      <div class="feel" id="feelBox">
+        <input type="range" id="feelRange" min="0" max="4" step="1" aria-label="Pocit z tréninku">
+        <div class="track" aria-hidden="true"></div><div class="knob" aria-hidden="true"></div>
+        <div class="ends" aria-hidden="true"><span>Fantastický</span><span>Normálka</span><span>Fakt na prd</span></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn danger" id="feelDel">Smazat</button>
+        <button class="btn" id="feelSkip">Přeskočit</button>
+        <button class="btn primary" id="feelSave">Uložit</button>
       </div>
     </div>
   </div>
@@ -473,7 +510,7 @@
     get(k){ try{ return localStorage.getItem(k); }catch(e){ return (k in mem)?mem[k]:null; } },
     set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } }
   };
-  const K_ATT="tempo:attended:v1", K_MOVES="tempo:moves:v1", K_SUB="tempo:sub:v1", K_THEME="tempo:theme:v1", K_PLANS="tempo:plans:v2", K_SCHED="tempo:sched:v1", K_BYDAY="tempo:plansByDay:v3", K_SCHED_H="tempo:schedHist:v1", K_NOTES="tempo:notes:v1", K_PASS="tempo:passes:v1", K_PAUSE="tempo:pauses:v1", K_GOAL="tempo:goal:v1", K_BACKUP="tempo:lastBackup:v1", K_WIDGETS="tempo:widgets:v1";
+  const K_ATT="tempo:attended:v1", K_MOVES="tempo:moves:v1", K_SUB="tempo:sub:v1", K_THEME="tempo:theme:v1", K_PLANS="tempo:plans:v2", K_SCHED="tempo:sched:v1", K_BYDAY="tempo:plansByDay:v3", K_SCHED_H="tempo:schedHist:v1", K_NOTES="tempo:notes:v1", K_PASS="tempo:passes:v1", K_PAUSE="tempo:pauses:v1", K_GOAL="tempo:goal:v1", K_BACKUP="tempo:lastBackup:v1", K_WIDGETS="tempo:widgets:v1", K_FEEL="tempo:feels:v1";
 
   /* barvy jsou jen v CSS ([data-theme="id-dark|light"]). Uložená volba je "id:režim", režim auto = podle telefonu. */
   const THEMES=[ {id:"borovice",name:"Borovice"}, {id:"kobalt",name:"Kobalt"}, {id:"svestka",name:"Švestka"}, {id:"grafit",name:"Grafit"} ];
@@ -632,7 +669,7 @@
   const BACKUP_DAYS=30, SNOOZE_DAYS=7, RETEST_DAYS=14;
   /* karty pod kalendářem; pořadí v poli = pořadí na stránce. Nový widget se starším uživatelům
      přidá na konec podle svého výchozího on. */
-  const WIDGETS=[ {id:"week",name:"Tento týden",on:true}, {id:"plan",name:"Choreografie",on:true}, {id:"goal",name:"Cíl",on:true},
+  const WIDGETS=[ {id:"week",name:"Tento týden",on:true}, {id:"plan",name:"Choreografie",on:true}, {id:"goal",name:"Cíl",on:true}, {id:"feel",name:"Pocity z tréninků",on:true},
     {id:"journal",name:"Deník",on:true}, {id:"year",name:"Celý rok",on:false}, {id:"mile",name:"Další milník",on:false} ];
   const normWidgets=a=>{ const out=[];
     (Array.isArray(a)?a:[]).forEach(w=>{ if(w&&WIDGETS.some(x=>x.id===w.id)&&!out.some(x=>x.id===w.id)) out.push({id:w.id,on:w.on!==false}); });
@@ -660,6 +697,10 @@
     (Array.isArray(a)?a:[]).filter(p=>p&&isKey(p.from)&&isKey(p.to)&&p.from<=p.to).map(p=>({from:p.from,to:p.to}))
       .sort((x,y)=>x.from<y.from?-1:1).forEach(p=>{ const l=out[out.length-1]; if(l&&p.from<=l.to){ if(p.to>l.to) l.to=p.to; } else out.push(p); });
     return out; };
+  /* pocit z tréninku: 5 = Fantastický … 1 = Fakt na prd. Odebrané razítko pocit jen skryje, kvůli překliknutí. */
+  const FEELS=[null,"Fakt na prd","Nic moc","Normálka","Dobrý","Fantastický"];
+  let feels={};
+  const normFeels=o=>{ const r={}; if(o&&typeof o==="object"&&!Array.isArray(o)) for(const k in o){ if(isKey(k)&&Number.isInteger(o[k])&&o[k]>=1&&o[k]<=5) r[k]=o[k]; } return r; };
   const normGoal=g=>{ const o={...GOAL_DEFAULT,log:{}}; if(!g||typeof g!=="object") return o;
     if(typeof g.title==="string"&&g.title.trim()) o.title=g.title;
     if(Number.isInteger(g.target)&&g.target>0) o.target=g.target;
@@ -694,6 +735,7 @@
     try{ const a=store.get(K_ATT); if(a) attended=new Set(JSON.parse(a)); }catch(e){}
     try{ const n=store.get(K_NOTES); if(n){ const o=JSON.parse(n); if(o&&typeof o==="object"&&!Array.isArray(o)){ notes={}; for(const k in o){ if(typeof o[k]==="string"&&o[k]) notes[k]=o[k]; } } } }catch(e){}
     try{ pauses=normPauses(JSON.parse(store.get(K_PAUSE)||"[]")); }catch(e){}
+    try{ feels=normFeels(JSON.parse(store.get(K_FEEL)||"null")); }catch(e){}
     try{ widgets=normWidgets(JSON.parse(store.get(K_WIDGETS)||"null")); }catch(e){}
     try{ goal=normGoal(JSON.parse(store.get(K_GOAL)||"null")); }catch(e){}
     try{ const b=JSON.parse(store.get(K_BACKUP)||"null"); if(b) backup={last:isKey(b.last)?b.last:null,snooze:isKey(b.snooze)?b.snooze:null}; }catch(e){}
@@ -760,6 +802,7 @@
   const saveSched=()=>store.set(K_SCHED_H, JSON.stringify(schedHist));
   const savePlans=()=>store.set(K_BYDAY, JSON.stringify(byDay));
   const savePauses=()=>store.set(K_PAUSE, JSON.stringify(pauses));
+  const saveFeels=()=>store.set(K_FEEL, JSON.stringify(feels));
   const saveWidgets=()=>store.set(K_WIDGETS, JSON.stringify(widgets));
   const saveGoal=()=>store.set(K_GOAL, JSON.stringify(goal));
   const saveBackup=()=>store.set(K_BACKUP, JSON.stringify(backup));
@@ -1057,7 +1100,8 @@
         if(ptrType==="mouse"&&!lpFired){ lpCancel(); lpFired=true; openNote(k); } });
       btn.addEventListener("click",()=>{
         if(lpFired){ lpFired=false; return; }
-        if(attended.has(k)){ attended.delete(k); }
+        const stamped=!attended.has(k);
+        if(!stamped){ attended.delete(k); }
         else{
           attended.add(k);
           /* dodatečné razítko na den krytý propustkou → propustka se vrací */
@@ -1066,11 +1110,12 @@
           btn.classList.add("pop"); setTimeout(()=>btn.classList.remove("pop"),360);
         }
         saveAtt(); reconcilePasses(); renderCal(); renderJournal();
+        if(stamped) openFeel(k);
       });
       grid.appendChild(btn);
     }
     $("legendPause").hidden=!anyPause;
-    renderPasses(); renderBackup(); renderWeek(); renderYear(); renderMile();
+    renderPasses(); renderBackup(); renderWeek(); renderYear(); renderMile(); renderFeel();
     setTimeout(flushPassEvents,400);
   }
 
@@ -1132,7 +1177,7 @@
     $("passModal").querySelector(".pass-icon").hidden=ev.type==="goal";
     $("passModal").hidden=false;
   }
-  function flushPassEvents(){ if(!$("passModal").hidden) return; const ev=passEvents.shift(); if(ev) showPassModal(ev); }
+  function flushPassEvents(){ if(!$("passModal").hidden||!$("feelModal").hidden) return; const ev=passEvents.shift(); if(ev) showPassModal(ev); }
   $("passOk").addEventListener("click",()=>{ $("passModal").hidden=true; flushPassEvents(); });
   $("passModal").addEventListener("click",e=>{ if(e.target===$("passModal")){ $("passModal").hidden=true; flushPassEvents(); } });
   $("passes").addEventListener("click",()=>{ passEvents.push({type:"info"}); flushPassEvents(); });
@@ -1340,6 +1385,86 @@
       h("button",{class:"btn quiet",text:"Teď ne",onClick:()=>{ backup.snooze=keyOf(startOfToday()); saveBackup(); renderBackup(); }})));
   }
 
+  /* ===== pocit z tréninku ===== */
+  const faceSvg=v=>{ const e=(15-(v-3)*.7).toFixed(1); return `<g class="face"><circle class="eye" cx="8.6" cy="9.6" r="1.5"/><circle class="eye" cx="15.4" cy="9.6" r="1.5"/><path d="M7.4 ${e}Q12 ${(15+(v-3)*2.4).toFixed(1)} 16.6 ${e}"/></g>`; };
+  let feelKey=null, feelVal=3, feelMoved=false, armTimer=null;
+  function setFeel(v){
+    feelVal=v; $("feelRange").value=5-v; $("feelRange").setAttribute("aria-valuetext",FEELS[v]);
+    $("feelBox").style.setProperty("--p",5-v); $("feelWord").textContent=FEELS[v]; $("feelFace").innerHTML=faceSvg(v);
+  }
+  function openFeel(k){
+    feelKey=k; feelMoved=false; setFeel(feels[k]||3);
+    $("feelDate").textContent=noteDateLbl(k); $("feelDel").hidden=!feels[k]; $("feelSkip").hidden=!!feels[k];
+    /* druhé ťuknutí, které ještě patřilo dni v kalendáři, nesmí nic nastavit ani okno zavřít */
+    const m=$("feelModal"); m.classList.add("arm"); clearTimeout(armTimer); armTimer=setTimeout(()=>m.classList.remove("arm"),350);
+    m.hidden=false; $("feelRange").focus({preventScroll:true});
+  }
+  function closeFeel(save){
+    if(save){ feels[feelKey]=feelVal; saveFeels(); feelPick=null; feelPage=0; }
+    $("feelRange").blur(); $("feelModal").hidden=true; feelKey=null;
+    renderFeel(); if(!$("noteModal").hidden) renderNoteFeel();
+    flushPassEvents();
+  }
+  (function(){
+    const box=$("feelBox"), m=$("feelModal"); let id=null, down=false;
+    for(let i=0;i<5;i++){ const t=h("i",{}); t.style.left=`calc(20px + (100% - 40px)*${i}/4)`; box.querySelector(".track").appendChild(t); }
+    const move=(v,tick)=>{ feelMoved=true; if(v===feelVal) return; setFeel(v); if(tick) haptic(); };
+    /* vlastní tah: na iPhonu nativní posuvník nereaguje na ťuknutí vedle jezdce */
+    const at=e=>{ const r=box.getBoundingClientRect(); return 5-Math.max(0,Math.min(4,Math.round((e.clientX-r.left-20)/(r.width-40)*4))); };
+    box.addEventListener("pointerdown",e=>{ if(!e.isPrimary||e.button>0) return; id=e.pointerId; try{ box.setPointerCapture(id); }catch(x){} move(at(e),true); });
+    box.addEventListener("pointermove",e=>{ if(e.pointerId===id) move(at(e),true); });
+    /* bez tohohle prohlížeč bere švih jako posun a spolkne nejbližší ťuknutí, tedy Uložit */
+    box.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
+    ["pointerup","pointercancel"].forEach(t=>box.addEventListener(t,()=>{ id=null; }));
+    $("feelRange").addEventListener("input",e=>move(5-e.target.value));
+    $("feelSave").addEventListener("click",()=>closeFeel(true));
+    $("feelSkip").addEventListener("click",()=>closeFeel());
+    $("feelDel").addEventListener("click",()=>{ delete feels[feelKey]; saveFeels(); feelPick=null; closeFeel(); });
+    /* ťuknutí vedle okna: posunutý pocit se uloží, netknutý ne */
+    m.addEventListener("pointerdown",e=>{ down=e.target===m&&!m.classList.contains("arm"); });
+    m.addEventListener("click",e=>{ if(e.target===m&&down){ down=false; closeFeel(feelMoved); } });
+  })();
+  function renderNoteFeel(){
+    const b=$("noteFeel"), v=feels[noteKey]; b.hidden=!attended.has(noteKey); b.innerHTML="";
+    if(v) b.insertAdjacentHTML("beforeend",`<svg viewBox="5 6 14 14" aria-hidden="true">${faceSvg(v)}</svg>`);
+    b.appendChild(h("span",{text:v?`Pocit: ${FEELS[v].toLowerCase()}`:"Přidat pocit z tréninku"}));
+  }
+  $("noteFeel").addEventListener("click",()=>openFeel(noteKey));
+
+  const FEEL_PAGE=12; /* čtyři týdny po třech trénincích */
+  let feelOpen=false, feelPage=0, feelPick=null;
+  function renderFeel(){
+    const el=$("feel"), keys=Object.keys(feels).filter(k=>attended.has(k)).sort(), n=keys.length; el.innerHTML="";
+    el.appendChild(cardHead(el,feelOpen,"Pocity z tréninků", n?"naposledy "+FEELS[feels[keys[n-1]]].toLowerCase():"zatím bez hodnocení",null,
+      ()=>{ feelOpen=!feelOpen; feelPage=0; feelPick=null; renderFeel(); }));
+    if(!feelOpen) return;
+    if(!n){ el.appendChild(h("p",{class:"jempty",text:"Na pocit se zeptám po každém razítku. Starší tréninky ohodnotíš podržením dne v kalendáři."})); return; }
+    const pages=Math.ceil(n/FEEL_PAGE); feelPage=Math.min(feelPage,pages-1);
+    const from=Math.max(0,n-FEEL_PAGE*(feelPage+1)), shown=keys.slice(from,from+FEEL_PAGE);
+    el.appendChild(feelChart(shown));
+    if(pages>1){ const go=(d,id)=>{ feelPage+=d; feelPick=null; renderFeel(); const b=$(id); (b.disabled?el.querySelector(".yhead .mini:not(:disabled)"):b).focus({preventScroll:true}); };
+      el.appendChild(h("div",{class:"yhead"}, h("button",{class:"mini",id:"feelOlder",text:"‹","aria-label":"Starší tréninky",disabled:feelPage>=pages-1,onClick:()=>go(1,"feelOlder")}),
+        h("span",{class:"wsub",text:`${from+1}.–${from+shown.length}. z ${n}`}),
+        h("button",{class:"mini",id:"feelNewer",text:"›","aria-label":"Novější tréninky",disabled:feelPage===0,onClick:()=>go(-1,"feelNewer")}))); }
+  }
+  function feelChart(keys){
+    const W=320,H=172,L=46,R=14,T=14,B=30,n=keys.length, step=n>1?(W-L-R)/(n-1):0;
+    const x=i=>n>1?L+i*step:(L+W-R)/2, y=v=>T+(5-v)*(H-T-B)/4;
+    const pick=keys.includes(feelPick)?feelPick:keys[n-1], hit=Math.max(step,36);
+    const fig=h("figure",{class:"chart"}, h("figcaption",{}, h("b",{text:FEELS[feels[pick]]}), " "+noteDateLbl(pick)));
+    const box=h("div",{}); fig.appendChild(box);
+    box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Pocity z tréninků, ${n} hodnocení">
+      ${[5,4,3,2,1].map(v=>`<line${v===3?' class="goal"':""} x1="32" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><svg x="0" y="${y(v)-12}" width="24" height="24" viewBox="5 6 14 14">${faceSvg(v)}</svg>`).join("")}
+      ${n>1?`<text x="32" y="${H-4}">${dayMonth(keys[0])}</text><text x="${W}" y="${H-4}" text-anchor="end">${dayMonth(keys[n-1])}</text>`:""}
+      <polyline points="${keys.map((k,i)=>`${x(i).toFixed(1)},${y(feels[k])}`).join(" ")}"/>
+      ${keys.map((k,i)=>`<circle class="pt" cx="${x(i).toFixed(1)}" cy="${y(feels[k])}" r="${k===pick?7.5:5}"/>`).join("")}
+      ${keys.map((k,i)=>`<rect class="hit" data-k="${k}" tabindex="0" role="button" aria-label="${noteDateLbl(k)}: ${FEELS[feels[k]]}" x="${(x(i)-(n>1?step:hit)/2).toFixed(1)}" y="0" width="${(n>1?step:hit).toFixed(1)}" height="${H-B+14}" rx="8"/>`).join("")}
+    </svg>`;
+    const sel=k=>{ feelPick=k; const f=feelChart(keys); fig.replaceWith(f); f.querySelector(`[data-k="${k}"]`).focus({preventScroll:true}); };
+    box.querySelectorAll(".hit").forEach(c=>{ c.addEventListener("click",()=>sel(c.dataset.k)); c.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); sel(c.dataset.k); } }); });
+    return fig;
+  }
+
   /* ===== deník ===== */
   const pluralN=(n,a,b,c)=>n===1?a:(n>=2&&n<=4?b:c);
   const noteDateLbl=k=>{ const [y,m,dd]=k.split("-").map(Number); const dt=new Date(y,m-1,dd);
@@ -1365,11 +1490,11 @@
       onClick:()=>{ journalAll=!journalAll; renderJournal(); if(!journalAll) j.scrollIntoView({block:"nearest"}); }}));
   }
 
-  let noteKey=null;
+  let noteKey=null, noteDown=false;
   function openNote(k){
     noteKey=k;
     $("noteTitle").textContent=noteDateLbl(k);
-    $("noteText").value=notes[k]||"";
+    $("noteText").value=notes[k]||""; renderNoteFeel(); noteDown=false;
     $("noteModal").hidden=false;
     $("noteText").focus();
   }
@@ -1387,6 +1512,9 @@
   /* zavřít klikem na pozadí — ale jen když tam klik i začal (jinak by modal
      zavřelo už samotné puštění prstu po dlouhém podržení dne v kalendáři) */
   let backdropDown=false;
+  /* klik doznívající po podržení dne nesmí nic v okně zmáčknout: počítá se jen ťuknutí, které v něm začalo */
+  $("noteModal").addEventListener("pointerdown",()=>{ noteDown=true; },true);
+  $("noteModal").addEventListener("click",e=>{ if(e.detail&&!noteDown){ e.stopPropagation(); e.preventDefault(); } },true);
   $("noteModal").addEventListener("pointerdown",e=>{ backdropDown=(e.target===$("noteModal")); });
   /* ghost-click po puštění dlouhého podržení dopadá na pozadí — nesmí sebrat fokus textarey */
   $("noteModal").addEventListener("mousedown",e=>{ if(e.target===$("noteModal")) e.preventDefault(); });
@@ -1396,11 +1524,11 @@
   $("prev").addEventListener("click",()=>changeMonth(-1));
   $("next").addEventListener("click",()=>changeMonth(1));
   $("jump").addEventListener("click",()=>{view=new Date();view.setDate(1);renderCal();});
-  function resetStamps(){ if(confirm("Vymazat všechna razítka? Přijdeš i o propustky. Cviky, poznámky, měření a pauzy zůstanou. Tohle se nedá vrátit.")){ attended=new Set(); passes.used=[]; saveAtt(); reconcilePasses(); renderCal(); renderJournal(); closePop(); } }
+  function resetStamps(){ if(confirm("Vymazat všechna razítka? Přijdeš i o propustky a pocity z tréninků. Cviky, poznámky, měření a pauzy zůstanou. Tohle se nedá vrátit.")){ attended=new Set(); passes.used=[]; feels={}; saveFeels(); saveAtt(); reconcilePasses(); renderCal(); renderJournal(); closePop(); } }
 
   /* ===== backup ===== */
   function exportData(){
-    const data={app:"drz-tempo",version:8,exported:new Date().toISOString(),attended:[...attended],schedHist,plans:byDay,notes,passes,pauses,goal,widgets,theme};
+    const data={app:"drz-tempo",version:9,exported:new Date().toISOString(),attended:[...attended],schedHist,plans:byDay,notes,passes,pauses,goal,widgets,feels,theme};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
@@ -1427,6 +1555,7 @@
         if(Array.isArray(d.pauses)){ pauses=normPauses(d.pauses); savePauses(); } /* v7 */
         if(d.goal&&typeof d.goal==="object"){ goal=normGoal(d.goal); saveGoal(); } /* v7 */
         if(Array.isArray(d.widgets)){ widgets=normWidgets(d.widgets); saveWidgets(); } /* v8 */
+        if(d.feels&&typeof d.feels==="object"){ feels=normFeels(d.feels); saveFeels(); } /* v9 */
         const ex=new Date(d.exported); if(d.exported&&!isNaN(ex)&&ex<=new Date()){ backup={last:keyOf(ex),snooze:null}; saveBackup(); }
         if(Array.isArray(d.schedHist)){ const hs=d.schedHist.map(normEntry).filter(Boolean); if(hs.length){ hs.sort((a,b)=>a.from<b.from?-1:1); schedHist=hs; } } /* v4 */
         else if(Array.isArray(d.days)&&d.days.length){ const nd=normDays(d.days); if(nd) schedHist=[{from:"2000-01-01",days:nd}]; } /* v3 */
@@ -1446,7 +1575,7 @@
 
   $("gear").addEventListener("click",()=>{ openPop(); });
   $("themePop").addEventListener("click",e=>{ if(e.target===$("themePop")) closePop(); });
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("wMenu").hidden) closeMenu(); else if(!$("noteModal").hidden) closeNote(); else if(!$("goalModal").hidden) closeGoal(); else if(!$("passModal").hidden){ $("passModal").hidden=true; flushPassEvents(); } else closePop(); } });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("wMenu").hidden) closeMenu(); else if(!$("feelModal").hidden) closeFeel(); else if(!$("noteModal").hidden) closeNote(); else if(!$("goalModal").hidden) closeGoal(); else if(!$("passModal").hidden){ $("passModal").hidden=true; flushPassEvents(); } else closePop(); } });
 
   /* appka otevřená přes půlnoc: po návratu srovnat dnešek */
   let shownDay=keyOf(startOfToday());
